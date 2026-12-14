@@ -1,0 +1,22 @@
+{
+  "source_split": "test",
+  "source_file": "data/processed/test.parquet",
+  "n_rows": 300,
+  "per_class_target": 30,
+  "random_state": 42,
+  "class_counts": {
+    "Analysis": 30,
+    "Backdoor": 30,
+    "DoS": 30,
+    "Exploits": 30,
+    "Fuzzers": 30,
+    "Generic": 30,
+    "Normal": 30,
+    "Reconnaissance": 30,
+    "Shellcode": 30,
+    "Worms": 30
+  },
+  "created_at": "2026-12-13T22:09:58.987554+00:00",
+  "sha256_parquet": "a7ef3671741a7f0dd8177f43c6b047bb2b36549c2ff00553a41df9ade7920a48",
+  "note": "Échantillon stratifié dédié à la démonstration; jamais utilisé pour entraîner ou calibrer."
+}

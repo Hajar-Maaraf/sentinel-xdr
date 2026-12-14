@@ -1,0 +1,194 @@
+{
+  "dataset": "UNSW-NB15",
+  "model": "LogisticRegression",
+  "target": "label",
+  "hyperparameters": {
+    "class_weight": "balanced",
+    "solver": "lbfgs",
+    "max_iter_steps": [
+      1000,
+      3000
+    ],
+    "random_state": 42,
+    "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)"
+  },
+  "protocol": "Prétraitement et modèle fit uniquement sur train; val pour contrôle; test évalué une seule fois sans réglage.",
+  "training": {
+    "fit_seconds": 4.326775023015216,
+    "fit_attempts": 1,
+    "max_iter_used": 1000,
+    "n_iter": 201,
+    "converged": true,
+    "convergence_warnings": [],
+    "n_train": 77037,
+    "n_features": 186
+  },
+  "evaluation": {
+    "val": {
+      "n_samples": 19259,
+      "accuracy": 0.8827561140246118,
+      "macro_f1": 0.8823284838698959,
+      "macro_recall": 0.8834570633088175,
+      "macro_fpr": 0.1165429366911825,
+      "macro_pr_auc": 0.9269282150419704,
+      "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+      "per_class": {
+        "Normal": {
+          "support": 9727,
+          "prevalence": 0.5050625681499559,
+          "precision": 0.9461235216819974,
+          "recall": 0.8142284363112985,
+          "f1": 0.8752348325781855,
+          "fpr": 0.04731430969366345,
+          "pr_auc_ovr": 0.9454368778402558,
+          "tn": 9081,
+          "fp": 451,
+          "fn": 1807,
+          "tp": 7920
+        },
+        "Attack": {
+          "support": 9532,
+          "prevalence": 0.49493743185004413,
+          "precision": 0.8340374724467303,
+          "recall": 0.9526856903063365,
+          "f1": 0.8894221351616063,
+          "fpr": 0.18577156368870154,
+          "pr_auc_ovr": 0.9084195522436851,
+          "tn": 7920,
+          "fp": 1807,
+          "fn": 451,
+          "tp": 9081
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Normal",
+          "Attack"
+        ],
+        "matrix": [
+          [
+            7920,
+            1807
+          ],
+          [
+            451,
+            9081
+          ]
+        ]
+      },
+      "top_confusions": [
+        {
+          "true": "Normal",
+          "predicted": "Attack",
+          "count": 1807
+        },
+        {
+          "true": "Attack",
+          "predicted": "Normal",
+          "count": 451
+        }
+      ],
+      "pr_auc_attack": 0.9084195522436851,
+      "baseline_pr_auc_attack": 0.49493743185004413,
+      "fpr_attack": 0.18577156368870154
+    },
+    "test": {
+      "n_samples": 47985,
+      "accuracy": 0.718516202980098,
+      "macro_f1": 0.717366845941525,
+      "macro_recall": 0.7668394169360668,
+      "macro_fpr": 0.23316058306393317,
+      "macro_pr_auc": 0.7857034277293962,
+      "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+      "per_class": {
+        "Normal": {
+          "support": 31095,
+          "prevalence": 0.6480150046889653,
+          "precision": 0.9408020050125313,
+          "recall": 0.6036018652516482,
+          "f1": 0.7353903418552258,
+          "fpr": 0.0699230313795145,
+          "pr_auc_ovr": 0.9058724666620733,
+          "tn": 15709,
+          "fp": 1181,
+          "fn": 12326,
+          "tp": 18769
+        },
+        "Attack": {
+          "support": 16890,
+          "prevalence": 0.3519849953110347,
+          "precision": 0.5603352951667558,
+          "recall": 0.9300769686204855,
+          "f1": 0.6993433500278241,
+          "fpr": 0.39639813474835184,
+          "pr_auc_ovr": 0.665534388796719,
+          "tn": 18769,
+          "fp": 12326,
+          "fn": 1181,
+          "tp": 15709
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Normal",
+          "Attack"
+        ],
+        "matrix": [
+          [
+            18769,
+            12326
+          ],
+          [
+            1181,
+            15709
+          ]
+        ]
+      },
+      "top_confusions": [
+        {
+          "true": "Normal",
+          "predicted": "Attack",
+          "count": 12326
+        },
+        {
+          "true": "Attack",
+          "predicted": "Normal",
+          "count": 1181
+        }
+      ],
+      "pr_auc_attack": 0.665534388796719,
+      "baseline_pr_auc_attack": 0.3519849953110347,
+      "fpr_attack": 0.39639813474835184
+    }
+  },
+  "inference": {
+    "val": {
+      "model_only": {
+        "n_rows": 19259,
+        "total_seconds": 0.0027563010226003826,
+        "ms_per_1000_flows": 0.14311755660212797,
+        "flows_per_second": 6987262.944825396
+      },
+      "end_to_end": {
+        "n_rows": 19259,
+        "total_seconds": 0.07506357796955854,
+        "ms_per_1000_flows": 3.897584400517085,
+        "flows_per_second": 256569.17137376984
+      }
+    },
+    "test": {
+      "model_only": {
+        "n_rows": 47985,
+        "total_seconds": 0.00554073799867183,
+        "ms_per_1000_flows": 0.11546812542819276,
+        "flows_per_second": 8660398.670989765
+      },
+      "end_to_end": {
+        "n_rows": 47985,
+        "total_seconds": 0.17663968697888777,
+        "ms_per_1000_flows": 3.6811438361756332,
+        "flows_per_second": 271654.69335175643
+      }
+    }
+  }
+}

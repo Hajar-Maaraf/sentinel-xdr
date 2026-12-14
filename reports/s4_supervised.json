@@ -1,0 +1,1804 @@
+{
+  "label": {
+    "RandomForest": {
+      "model": "RandomForest",
+      "target": "label",
+      "protocol": "Candidats entraînés sur train et comparés sur val (Macro-F1); modèle sélectionné évalué une seule fois sur test.",
+      "selection_metric": "macro_f1_val",
+      "candidates": [
+        {
+          "config": {
+            "n_estimators": 150,
+            "max_depth": 16,
+            "min_samples_leaf": 2,
+            "max_features": "sqrt"
+          },
+          "val_macro_f1": 0.919394564713867,
+          "val_macro_fpr": 0.07974583489739895,
+          "val_macro_pr_auc": 0.9836356863518106,
+          "fit_seconds": 18.65972131700255
+        },
+        {
+          "config": {
+            "n_estimators": 200,
+            "max_depth": 20,
+            "min_samples_leaf": 1,
+            "max_features": "sqrt"
+          },
+          "val_macro_f1": 0.9241615421646081,
+          "val_macro_fpr": 0.07532972861597481,
+          "val_macro_pr_auc": 0.9838983016782612,
+          "fit_seconds": 35.24651719199028
+        }
+      ],
+      "selected_config": {
+        "n_estimators": 200,
+        "max_depth": 20,
+        "min_samples_leaf": 1,
+        "max_features": "sqrt"
+      },
+      "class_imbalance": {
+        "class_weight": "balanced_subsample"
+      },
+      "training": {
+        "fit_seconds": 35.24651719199028,
+        "n_train": 77037,
+        "n_features": 186
+      },
+      "evaluation": {
+        "val": {
+          "n_samples": 19259,
+          "accuracy": 0.9242432109663015,
+          "macro_f1": 0.9241615421646081,
+          "macro_recall": 0.9246702713840251,
+          "macro_fpr": 0.07532972861597481,
+          "macro_pr_auc": 0.9838983016782612,
+          "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+          "per_class": {
+            "Normal": {
+              "support": 9727,
+              "prevalence": 0.5050625681499559,
+              "precision": 0.964494382022472,
+              "recall": 0.8824920324868921,
+              "f1": 0.9216728405003489,
+              "fpr": 0.0331514897188418,
+              "pr_auc_ovr": 0.9861801313931823,
+              "tn": 9216,
+              "fp": 316,
+              "fn": 1143,
+              "tp": 8584
+            },
+            "Attack": {
+              "support": 9532,
+              "prevalence": 0.49493743185004413,
+              "precision": 0.889661164205039,
+              "recall": 0.9668485102811583,
+              "f1": 0.9266502438288673,
+              "fpr": 0.11750796751310784,
+              "pr_auc_ovr": 0.98161647196334,
+              "tn": 8584,
+              "fp": 1143,
+              "fn": 316,
+              "tp": 9216
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "Attack"
+            ],
+            "matrix": [
+              [
+                8584,
+                1143
+              ],
+              [
+                316,
+                9216
+              ]
+            ]
+          },
+          "top_confusions": [
+            {
+              "true": "Normal",
+              "predicted": "Attack",
+              "count": 1143
+            },
+            {
+              "true": "Attack",
+              "predicted": "Normal",
+              "count": 316
+            }
+          ],
+          "pr_auc_attack": 0.98161647196334,
+          "baseline_pr_auc_attack": 0.49493743185004413,
+          "fpr_attack": 0.11750796751310784
+        },
+        "test": {
+          "n_samples": 47985,
+          "accuracy": 0.7955402730019798,
+          "macro_f1": 0.7924512975244657,
+          "macro_recall": 0.8323693191408783,
+          "macro_fpr": 0.16763068085912164,
+          "macro_pr_auc": 0.9534553384702622,
+          "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+          "per_class": {
+            "Normal": {
+              "support": 31095,
+              "prevalence": 0.6480150046889653,
+              "precision": 0.967903622933521,
+              "recall": 0.7079594790159189,
+              "f1": 0.817771503928379,
+              "fpr": 0.04322084073416223,
+              "pr_auc_ovr": 0.9750822327868336,
+              "tn": 16160,
+              "fp": 730,
+              "fn": 9081,
+              "tp": 22014
+            },
+            "Attack": {
+              "support": 16890,
+              "prevalence": 0.3519849953110347,
+              "precision": 0.6402282001505487,
+              "recall": 0.9567791592658378,
+              "f1": 0.7671310911205526,
+              "fpr": 0.29204052098408106,
+              "pr_auc_ovr": 0.9318284441536907,
+              "tn": 22014,
+              "fp": 9081,
+              "fn": 730,
+              "tp": 16160
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "Attack"
+            ],
+            "matrix": [
+              [
+                22014,
+                9081
+              ],
+              [
+                730,
+                16160
+              ]
+            ]
+          },
+          "top_confusions": [
+            {
+              "true": "Normal",
+              "predicted": "Attack",
+              "count": 9081
+            },
+            {
+              "true": "Attack",
+              "predicted": "Normal",
+              "count": 730
+            }
+          ],
+          "pr_auc_attack": 0.9318284441536907,
+          "baseline_pr_auc_attack": 0.3519849953110347,
+          "fpr_attack": 0.29204052098408106
+        }
+      },
+      "inference": {
+        "val": {
+          "model_only": {
+            "n_rows": 19259,
+            "total_seconds": 0.3000236630323343,
+            "ms_per_1000_flows": 15.578361443082938,
+            "flows_per_second": 64191.60344004069
+          },
+          "end_to_end": {
+            "n_rows": 19259,
+            "total_seconds": 0.32878401200287044,
+            "ms_per_1000_flows": 17.07170735774809,
+            "flows_per_second": 58576.44927038563
+          }
+        },
+        "test": {
+          "model_only": {
+            "n_rows": 47985,
+            "total_seconds": 0.5569137000129558,
+            "ms_per_1000_flows": 11.605995623902382,
+            "flows_per_second": 86162.36231732798
+          },
+          "end_to_end": {
+            "n_rows": 47985,
+            "total_seconds": 0.5947316670208238,
+            "ms_per_1000_flows": 12.394116224253908,
+            "flows_per_second": 80683.44542736425
+          }
+        }
+      },
+      "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)"
+    },
+    "XGBoost": {
+      "model": "XGBoost",
+      "target": "label",
+      "protocol": "Candidats entraînés sur train et comparés sur val (Macro-F1); modèle sélectionné évalué une seule fois sur test.",
+      "selection_metric": "macro_f1_val",
+      "candidates": [
+        {
+          "config": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.1
+          },
+          "val_macro_f1": 0.9244466856764275,
+          "val_macro_fpr": 0.07512634256365372,
+          "val_macro_pr_auc": 0.9829543573136648,
+          "fit_seconds": 2.0605157900135964
+        },
+        {
+          "config": {
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.1
+          },
+          "val_macro_f1": 0.9278194343940542,
+          "val_macro_fpr": 0.0719827001004899,
+          "val_macro_pr_auc": 0.9847356239868372,
+          "fit_seconds": 4.7354184439755045
+        }
+      ],
+      "selected_config": {
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.1
+      },
+      "class_imbalance": {
+        "scale_pos_weight": 1.0204306433423378
+      },
+      "training": {
+        "fit_seconds": 4.7354184439755045,
+        "n_train": 77037,
+        "n_features": 186
+      },
+      "evaluation": {
+        "val": {
+          "n_samples": 19259,
+          "accuracy": 0.9278259515031934,
+          "macro_f1": 0.9278194343940542,
+          "macro_recall": 0.9280172998995101,
+          "macro_fpr": 0.0719827001004899,
+          "macro_pr_auc": 0.9847356239868372,
+          "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+          "per_class": {
+            "Normal": {
+              "support": 9727,
+              "prevalence": 0.5050625681499559,
+              "precision": 0.9458765643384319,
+              "recall": 0.9091189472602036,
+              "f1": 0.927133570979241,
+              "fpr": 0.05308434746118338,
+              "pr_auc_ovr": 0.9867690063190864,
+              "tn": 9026,
+              "fp": 506,
+              "fn": 884,
+              "tp": 8843
+            },
+            "Attack": {
+              "support": 9532,
+              "prevalence": 0.49493743185004413,
+              "precision": 0.9107971745711403,
+              "recall": 0.9469156525388166,
+              "f1": 0.9285052978088674,
+              "fpr": 0.09088105273979644,
+              "pr_auc_ovr": 0.9827022416545881,
+              "tn": 8843,
+              "fp": 884,
+              "fn": 506,
+              "tp": 9026
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "Attack"
+            ],
+            "matrix": [
+              [
+                8843,
+                884
+              ],
+              [
+                506,
+                9026
+              ]
+            ]
+          },
+          "top_confusions": [
+            {
+              "true": "Normal",
+              "predicted": "Attack",
+              "count": 884
+            },
+            {
+              "true": "Attack",
+              "predicted": "Normal",
+              "count": 506
+            }
+          ],
+          "pr_auc_attack": 0.9827022416545881,
+          "baseline_pr_auc_attack": 0.49493743185004413,
+          "fpr_attack": 0.09088105273979644
+        },
+        "test": {
+          "n_samples": 47985,
+          "accuracy": 0.8276544753568824,
+          "macro_f1": 0.8228317082597452,
+          "macro_recall": 0.8536185733458201,
+          "macro_fpr": 0.14638142665417986,
+          "macro_pr_auc": 0.9583572053839284,
+          "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+          "per_class": {
+            "Normal": {
+              "support": 31095,
+              "prevalence": 0.6480150046889653,
+              "precision": 0.9600515983391784,
+              "recall": 0.7659109181540441,
+              "f1": 0.8520625380129513,
+              "fpr": 0.05867377146240379,
+              "pr_auc_ovr": 0.9771965763057153,
+              "tn": 15899,
+              "fp": 991,
+              "fn": 7279,
+              "tp": 23816
+            },
+            "Attack": {
+              "support": 16890,
+              "prevalence": 0.3519849953110347,
+              "precision": 0.6859521960479765,
+              "recall": 0.9413262285375962,
+              "f1": 0.7936008785065389,
+              "fpr": 0.23408908184595595,
+              "pr_auc_ovr": 0.9395178344621415,
+              "tn": 23816,
+              "fp": 7279,
+              "fn": 991,
+              "tp": 15899
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "Attack"
+            ],
+            "matrix": [
+              [
+                23816,
+                7279
+              ],
+              [
+                991,
+                15899
+              ]
+            ]
+          },
+          "top_confusions": [
+            {
+              "true": "Normal",
+              "predicted": "Attack",
+              "count": 7279
+            },
+            {
+              "true": "Attack",
+              "predicted": "Normal",
+              "count": 991
+            }
+          ],
+          "pr_auc_attack": 0.9395178344621415,
+          "baseline_pr_auc_attack": 0.3519849953110347,
+          "fpr_attack": 0.23408908184595595
+        }
+      },
+      "inference": {
+        "val": {
+          "model_only": {
+            "n_rows": 19259,
+            "total_seconds": 0.05173930700402707,
+            "ms_per_1000_flows": 2.6865001819423164,
+            "flows_per_second": 372231.5028011681
+          },
+          "end_to_end": {
+            "n_rows": 19259,
+            "total_seconds": 0.12078667402965948,
+            "ms_per_1000_flows": 6.271700193658003,
+            "flows_per_second": 159446.3971685395
+          }
+        },
+        "test": {
+          "model_only": {
+            "n_rows": 47985,
+            "total_seconds": 0.14599729800829664,
+            "ms_per_1000_flows": 3.042561175540203,
+            "flows_per_second": 328670.466197759
+          },
+          "end_to_end": {
+            "n_rows": 47985,
+            "total_seconds": 0.27966678800294176,
+            "ms_per_1000_flows": 5.8282127332070806,
+            "flows_per_second": 171579.18658362556
+          }
+        }
+      },
+      "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)"
+    }
+  },
+  "attack_cat": {
+    "RandomForest": {
+      "model": "RandomForest",
+      "target": "attack_cat",
+      "protocol": "Candidats entraînés sur train et comparés sur val (Macro-F1); modèle sélectionné évalué une seule fois sur test.",
+      "selection_metric": "macro_f1_val",
+      "candidates": [
+        {
+          "config": {
+            "n_estimators": 150,
+            "max_depth": 16,
+            "min_samples_leaf": 2,
+            "max_features": "sqrt"
+          },
+          "val_macro_f1": 0.5630215238579752,
+          "val_macro_fpr": 0.02468202460182404,
+          "val_macro_pr_auc": 0.5889425634678629,
+          "fit_seconds": 28.633390427043196
+        },
+        {
+          "config": {
+            "n_estimators": 200,
+            "max_depth": 20,
+            "min_samples_leaf": 1,
+            "max_features": "sqrt"
+          },
+          "val_macro_f1": 0.5582318845692942,
+          "val_macro_fpr": 0.02287646082327832,
+          "val_macro_pr_auc": 0.6006263546688589,
+          "fit_seconds": 80.94129059201805
+        }
+      ],
+      "selected_config": {
+        "n_estimators": 150,
+        "max_depth": 16,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt"
+      },
+      "class_imbalance": {
+        "class_weight": "balanced_subsample"
+      },
+      "training": {
+        "fit_seconds": 28.633390427043196,
+        "n_train": 77037,
+        "n_features": 186
+      },
+      "evaluation": {
+        "val": {
+          "n_samples": 19259,
+          "accuracy": 0.7752219741419596,
+          "macro_f1": 0.5630215238579752,
+          "macro_recall": 0.6725892985521651,
+          "macro_fpr": 0.02468202460182404,
+          "macro_pr_auc": 0.5889425634678629,
+          "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+          "per_class": {
+            "Analysis": {
+              "support": 224,
+              "prevalence": 0.011630925800924244,
+              "precision": 0.19416243654822335,
+              "recall": 0.6830357142857143,
+              "f1": 0.30237154150197626,
+              "fpr": 0.03335960073548726,
+              "pr_auc_ovr": 0.23666158488337505,
+              "tn": 18400,
+              "fp": 635,
+              "fn": 71,
+              "tp": 153
+            },
+            "Backdoor": {
+              "support": 224,
+              "prevalence": 0.011630925800924244,
+              "precision": 0.2150170648464164,
+              "recall": 0.5625,
+              "f1": 0.3111111111111111,
+              "fpr": 0.024166009981612818,
+              "pr_auc_ovr": 0.3399022690848646,
+              "tn": 18575,
+              "fp": 460,
+              "fn": 98,
+              "tp": 126
+            },
+            "DoS": {
+              "support": 673,
+              "prevalence": 0.03494470117866971,
+              "precision": 0.4536082474226804,
+              "recall": 0.26151560178306094,
+              "f1": 0.33176248821866167,
+              "fpr": 0.011406434951038416,
+              "pr_auc_ovr": 0.328622782702082,
+              "tn": 18374,
+              "fp": 212,
+              "fn": 497,
+              "tp": 176
+            },
+            "Exploits": {
+              "support": 3871,
+              "prevalence": 0.20099693649722208,
+              "precision": 0.8773006134969326,
+              "recall": 0.7388271764401964,
+              "f1": 0.8021315383536671,
+              "fpr": 0.02599428125812321,
+              "pr_auc_ovr": 0.8954560924950697,
+              "tn": 14988,
+              "fp": 400,
+              "fn": 1011,
+              "tp": 2860
+            },
+            "Fuzzers": {
+              "support": 2770,
+              "prevalence": 0.14382885923464353,
+              "precision": 0.5896164883902948,
+              "recall": 0.8158844765342961,
+              "f1": 0.6845373315159776,
+              "fpr": 0.09539693128752502,
+              "pr_auc_ovr": 0.7366548949480242,
+              "tn": 14916,
+              "fp": 1573,
+              "fn": 510,
+              "tp": 2260
+            },
+            "Generic": {
+              "support": 359,
+              "prevalence": 0.01864063554701698,
+              "precision": 0.8740740740740741,
+              "recall": 0.6573816155988857,
+              "f1": 0.7503974562798092,
+              "fpr": 0.0017989417989417989,
+              "pr_auc_ovr": 0.76624672638518,
+              "tn": 18866,
+              "fp": 34,
+              "fn": 123,
+              "tp": 236
+            },
+            "Normal": {
+              "support": 9727,
+              "prevalence": 0.5050625681499559,
+              "precision": 0.9993706733794839,
+              "recall": 0.816284568726226,
+              "f1": 0.898596650067904,
+              "fpr": 0.0005245488879563575,
+              "pr_auc_ovr": 0.9836094257795831,
+              "tn": 9527,
+              "fp": 5,
+              "fn": 1787,
+              "tp": 7940
+            },
+            "Reconnaissance": {
+              "support": 1199,
+              "prevalence": 0.062256607300482894,
+              "precision": 0.7060070671378091,
+              "recall": 0.8331943286071727,
+              "f1": 0.764345830145371,
+              "fpr": 0.023034330011074196,
+              "pr_auc_ovr": 0.8702047039584301,
+              "tn": 17644,
+              "fp": 416,
+              "fn": 200,
+              "tp": 999
+            },
+            "Shellcode": {
+              "support": 188,
+              "prevalence": 0.009761669868632847,
+              "precision": 0.22654155495978553,
+              "recall": 0.898936170212766,
+              "f1": 0.3618843683083512,
+              "fpr": 0.030255361543705103,
+              "pr_auc_ovr": 0.4266283608027854,
+              "tn": 18494,
+              "fp": 577,
+              "fn": 19,
+              "tp": 169
+            },
+            "Worms": {
+              "support": 24,
+              "prevalence": 0.0012461706215275974,
+              "precision": 0.39285714285714285,
+              "recall": 0.4583333333333333,
+              "f1": 0.4230769230769231,
+              "fpr": 0.0008838055627761892,
+              "pr_auc_ovr": 0.3054387936392354,
+              "tn": 19218,
+              "fp": 17,
+              "fn": 13,
+              "tp": 11
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Analysis",
+              "Backdoor",
+              "DoS",
+              "Exploits",
+              "Fuzzers",
+              "Generic",
+              "Normal",
+              "Reconnaissance",
+              "Shellcode",
+              "Worms"
+            ],
+            "matrix": [
+              [
+                153,
+                69,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                74,
+                126,
+                3,
+                7,
+                0,
+                0,
+                1,
+                6,
+                7,
+                0
+              ],
+              [
+                99,
+                88,
+                176,
+                204,
+                39,
+                3,
+                0,
+                18,
+                44,
+                2
+              ],
+              [
+                136,
+                94,
+                170,
+                2860,
+                212,
+                14,
+                1,
+                282,
+                89,
+                13
+              ],
+              [
+                87,
+                95,
+                3,
+                33,
+                2260,
+                13,
+                1,
+                51,
+                227,
+                0
+              ],
+              [
+                19,
+                21,
+                2,
+                59,
+                11,
+                236,
+                2,
+                3,
+                5,
+                1
+              ],
+              [
+                141,
+                2,
+                26,
+                70,
+                1294,
+                2,
+                7940,
+                51,
+                201,
+                0
+              ],
+              [
+                79,
+                91,
+                7,
+                16,
+                1,
+                2,
+                0,
+                999,
+                3,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                15,
+                0,
+                0,
+                4,
+                169,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                10,
+                1,
+                0,
+                0,
+                1,
+                1,
+                11
+              ]
+            ]
+          },
+          "top_confusions": [
+            {
+              "true": "Normal",
+              "predicted": "Fuzzers",
+              "count": 1294
+            },
+            {
+              "true": "Exploits",
+              "predicted": "Reconnaissance",
+              "count": 282
+            },
+            {
+              "true": "Fuzzers",
+              "predicted": "Shellcode",
+              "count": 227
+            },
+            {
+              "true": "Exploits",
+              "predicted": "Fuzzers",
+              "count": 212
+            },
+            {
+              "true": "DoS",
+              "predicted": "Exploits",
+              "count": 204
+            }
+          ]
+        },
+        "test": {
+          "n_samples": 47985,
+          "accuracy": 0.6414504532666458,
+          "macro_f1": 0.46453232535619476,
+          "macro_recall": 0.6130733578359486,
+          "macro_fpr": 0.03878332968479697,
+          "macro_pr_auc": 0.5270361092124768,
+          "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+          "per_class": {
+            "Analysis": {
+              "support": 250,
+              "prevalence": 0.005209961446285298,
+              "precision": 0.04695382227396197,
+              "recall": 0.484,
+              "f1": 0.08560311284046693,
+              "fpr": 0.05145071750288049,
+              "pr_auc_ovr": 0.040883419325532334,
+              "tn": 45279,
+              "fp": 2456,
+              "fn": 129,
+              "tp": 121
+            },
+            "Backdoor": {
+              "support": 267,
+              "prevalence": 0.005564238824632698,
+              "precision": 0.20777027027027026,
+              "recall": 0.4606741573033708,
+              "f1": 0.28637951105937137,
+              "fpr": 0.009828576218617713,
+              "pr_auc_ovr": 0.30087161170517324,
+              "tn": 47249,
+              "fp": 469,
+              "fn": 144,
+              "tp": 123
+            },
+            "DoS": {
+              "support": 1380,
+              "prevalence": 0.02875898718349484,
+              "precision": 0.47021546261089986,
+              "recall": 0.2688405797101449,
+              "f1": 0.3420931304748732,
+              "fpr": 0.008968994743053321,
+              "pr_auc_ovr": 0.3530233698627303,
+              "tn": 46187,
+              "fp": 418,
+              "fn": 1009,
+              "tp": 371
+            },
+            "Exploits": {
+              "support": 7280,
+              "prevalence": 0.15171407731582787,
+              "precision": 0.801178203240059,
+              "recall": 0.7472527472527473,
+              "f1": 0.7732764747690121,
+              "fpr": 0.03316545878884658,
+              "pr_auc_ovr": 0.8534105518260624,
+              "tn": 39355,
+              "fp": 1350,
+              "fn": 1840,
+              "tp": 5440
+            },
+            "Fuzzers": {
+              "support": 4225,
+              "prevalence": 0.08804834844222152,
+              "precision": 0.2798857609139127,
+              "recall": 0.8118343195266272,
+              "f1": 0.4162621359223301,
+              "fpr": 0.20166819012797074,
+              "pr_auc_ovr": 0.4030785344480605,
+              "tn": 34935,
+              "fp": 8825,
+              "fn": 795,
+              "tp": 3430
+            },
+            "Generic": {
+              "support": 1234,
+              "prevalence": 0.02571636969886423,
+              "precision": 0.9028642590286425,
+              "recall": 0.5875202593192869,
+              "f1": 0.7118311242022582,
+              "fpr": 0.0016684135098714466,
+              "pr_auc_ovr": 0.8006120057875926,
+              "tn": 46673,
+              "fp": 78,
+              "fn": 509,
+              "tp": 725
+            },
+            "Normal": {
+              "support": 31095,
+              "prevalence": 0.6480150046889653,
+              "precision": 0.9936445204016235,
+              "recall": 0.5983277054188776,
+              "f1": 0.7469037917260483,
+              "fpr": 0.0070455891059798695,
+              "pr_auc_ovr": 0.9654130654831711,
+              "tn": 16771,
+              "fp": 119,
+              "fn": 12490,
+              "tp": 18605
+            },
+            "Reconnaissance": {
+              "support": 1918,
+              "prevalence": 0.0399708242159008,
+              "precision": 0.5912126537785589,
+              "recall": 0.8769551616266945,
+              "f1": 0.7062775561620828,
+              "fpr": 0.02524583758438796,
+              "pr_auc_ovr": 0.8869602023982524,
+              "tn": 44904,
+              "fp": 1163,
+              "fn": 236,
+              "tp": 1682
+            },
+            "Shellcode": {
+              "support": 295,
+              "prevalence": 0.006147754506616651,
+              "precision": 0.10393149085247178,
+              "recall": 0.9050847457627119,
+              "f1": 0.18645251396648044,
+              "fpr": 0.048270077584399246,
+              "pr_auc_ovr": 0.29910014971945253,
+              "tn": 45388,
+              "fp": 2302,
+              "fn": 28,
+              "tp": 267
+            },
+            "Worms": {
+              "support": 41,
+              "prevalence": 0.0008544336771907888,
+              "precision": 0.3902439024390244,
+              "recall": 0.3902439024390244,
+              "f1": 0.3902439024390244,
+              "fpr": 0.0005214416819622894,
+              "pr_auc_ovr": 0.3670081815687411,
+              "tn": 47919,
+              "fp": 25,
+              "fn": 25,
+              "tp": 16
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Analysis",
+              "Backdoor",
+              "DoS",
+              "Exploits",
+              "Fuzzers",
+              "Generic",
+              "Normal",
+              "Reconnaissance",
+              "Shellcode",
+              "Worms"
+            ],
+            "matrix": [
+              [
+                121,
+                71,
+                0,
+                54,
+                3,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                121,
+                123,
+                2,
+                8,
+                1,
+                0,
+                0,
+                1,
+                11,
+                0
+              ],
+              [
+                147,
+                111,
+                371,
+                512,
+                94,
+                11,
+                8,
+                41,
+                79,
+                6
+              ],
+              [
+                203,
+                128,
+                300,
+                5440,
+                361,
+                26,
+                57,
+                463,
+                292,
+                10
+              ],
+              [
+                121,
+                102,
+                12,
+                65,
+                3430,
+                10,
+                33,
+                110,
+                340,
+                2
+              ],
+              [
+                1,
+                17,
+                19,
+                356,
+                81,
+                725,
+                4,
+                4,
+                26,
+                1
+              ],
+              [
+                1844,
+                14,
+                76,
+                286,
+                8244,
+                29,
+                18605,
+                536,
+                1455,
+                6
+              ],
+              [
+                19,
+                26,
+                8,
+                51,
+                20,
+                1,
+                15,
+                1682,
+                96,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1,
+                17,
+                1,
+                1,
+                8,
+                267,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                17,
+                4,
+                0,
+                0,
+                0,
+                3,
+                16
+              ]
+            ]
+          },
+          "top_confusions": [
+            {
+              "true": "Normal",
+              "predicted": "Fuzzers",
+              "count": 8244
+            },
+            {
+              "true": "Normal",
+              "predicted": "Analysis",
+              "count": 1844
+            },
+            {
+              "true": "Normal",
+              "predicted": "Shellcode",
+              "count": 1455
+            },
+            {
+              "true": "Normal",
+              "predicted": "Reconnaissance",
+              "count": 536
+            },
+            {
+              "true": "DoS",
+              "predicted": "Exploits",
+              "count": 512
+            }
+          ]
+        }
+      },
+      "inference": {
+        "val": {
+          "model_only": {
+            "n_rows": 19259,
+            "total_seconds": 0.2310189800336957,
+            "ms_per_1000_flows": 11.995377747219258,
+            "flows_per_second": 83365.44467987411
+          },
+          "end_to_end": {
+            "n_rows": 19259,
+            "total_seconds": 0.28095956600736827,
+            "ms_per_1000_flows": 14.588481541480256,
+            "flows_per_second": 68547.23002915988
+          }
+        },
+        "test": {
+          "model_only": {
+            "n_rows": 47985,
+            "total_seconds": 0.5744768639560789,
+            "ms_per_1000_flows": 11.97200925197622,
+            "flows_per_second": 83528.16799192918
+          },
+          "end_to_end": {
+            "n_rows": 47985,
+            "total_seconds": 0.7956526420312002,
+            "ms_per_1000_flows": 16.58127835847036,
+            "flows_per_second": 60308.98091094172
+          }
+        }
+      },
+      "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)"
+    },
+    "XGBoost": {
+      "model": "XGBoost",
+      "target": "attack_cat",
+      "protocol": "Candidats entraînés sur train et comparés sur val (Macro-F1); modèle sélectionné évalué une seule fois sur test.",
+      "selection_metric": "macro_f1_val",
+      "candidates": [
+        {
+          "config": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.1
+          },
+          "val_macro_f1": 0.5636250423881062,
+          "val_macro_fpr": 0.02553701937885392,
+          "val_macro_pr_auc": 0.6141497750373944,
+          "fit_seconds": 31.820294926990755
+        },
+        {
+          "config": {
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.1
+          },
+          "val_macro_f1": 0.6002483409943614,
+          "val_macro_fpr": 0.02299836695313579,
+          "val_macro_pr_auc": 0.631529588049216,
+          "fit_seconds": 65.41858968004817
+        }
+      ],
+      "selected_config": {
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.1
+      },
+      "class_imbalance": {
+        "sample_weight": "balanced par classe sur train"
+      },
+      "training": {
+        "fit_seconds": 65.41858968004817,
+        "n_train": 77037,
+        "n_features": 186
+      },
+      "evaluation": {
+        "val": {
+          "n_samples": 19259,
+          "accuracy": 0.7929279817228309,
+          "macro_f1": 0.6002483409943614,
+          "macro_recall": 0.704917722344484,
+          "macro_fpr": 0.02299836695313579,
+          "macro_pr_auc": 0.631529588049216,
+          "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+          "per_class": {
+            "Analysis": {
+              "support": 224,
+              "prevalence": 0.011630925800924244,
+              "precision": 0.19482288828337874,
+              "recall": 0.6383928571428571,
+              "f1": 0.2985386221294363,
+              "fpr": 0.031048069345941686,
+              "pr_auc_ovr": 0.2645054322469266,
+              "tn": 18444,
+              "fp": 591,
+              "fn": 81,
+              "tp": 143
+            },
+            "Backdoor": {
+              "support": 224,
+              "prevalence": 0.011630925800924244,
+              "precision": 0.2049586776859504,
+              "recall": 0.5535714285714286,
+              "f1": 0.2991556091676719,
+              "fpr": 0.025269240872077752,
+              "pr_auc_ovr": 0.3498022816084774,
+              "tn": 18554,
+              "fp": 481,
+              "fn": 100,
+              "tp": 124
+            },
+            "DoS": {
+              "support": 673,
+              "prevalence": 0.03494470117866971,
+              "precision": 0.39178515007898895,
+              "recall": 0.3684992570579495,
+              "f1": 0.37978560490045943,
+              "fpr": 0.02071451630259335,
+              "pr_auc_ovr": 0.3782976260343538,
+              "tn": 18201,
+              "fp": 385,
+              "fn": 425,
+              "tp": 248
+            },
+            "Exploits": {
+              "support": 3871,
+              "prevalence": 0.20099693649722208,
+              "precision": 0.892623716153128,
+              "recall": 0.7408938258847843,
+              "f1": 0.8097120271033315,
+              "fpr": 0.02242006758513127,
+              "pr_auc_ovr": 0.912120915725537,
+              "tn": 15043,
+              "fp": 345,
+              "fn": 1003,
+              "tp": 2868
+            },
+            "Fuzzers": {
+              "support": 2770,
+              "prevalence": 0.14382885923464353,
+              "precision": 0.6266233766233766,
+              "recall": 0.836101083032491,
+              "f1": 0.7163625115991339,
+              "fpr": 0.08369215840863606,
+              "pr_auc_ovr": 0.8013860203804679,
+              "tn": 15109,
+              "fp": 1380,
+              "fn": 454,
+              "tp": 2316
+            },
+            "Generic": {
+              "support": 359,
+              "prevalence": 0.01864063554701698,
+              "precision": 0.7791044776119403,
+              "recall": 0.7270194986072424,
+              "f1": 0.7521613832853026,
+              "fpr": 0.003915343915343915,
+              "pr_auc_ovr": 0.787247339052497,
+              "tn": 18826,
+              "fp": 74,
+              "fn": 98,
+              "tp": 261
+            },
+            "Normal": {
+              "support": 9727,
+              "prevalence": 0.5050625681499559,
+              "precision": 0.9912312751187432,
+              "recall": 0.8367430862547548,
+              "f1": 0.9074590255323893,
+              "fpr": 0.007553503986571549,
+              "pr_auc_ovr": 0.9863542320143779,
+              "tn": 9460,
+              "fp": 72,
+              "fn": 1588,
+              "tp": 8139
+            },
+            "Reconnaissance": {
+              "support": 1199,
+              "prevalence": 0.062256607300482894,
+              "precision": 0.7904,
+              "recall": 0.8240200166805671,
+              "f1": 0.8068599428338097,
+              "fpr": 0.014507198228128461,
+              "pr_auc_ovr": 0.8984808323284539,
+              "tn": 17798,
+              "fp": 262,
+              "fn": 211,
+              "tp": 988
+            },
+            "Shellcode": {
+              "support": 188,
+              "prevalence": 0.009761669868632847,
+              "precision": 0.30505415162454874,
+              "recall": 0.898936170212766,
+              "f1": 0.4555256064690027,
+              "fpr": 0.02018771957422264,
+              "pr_auc_ovr": 0.541268881929151,
+              "tn": 18686,
+              "fp": 385,
+              "fn": 19,
+              "tp": 169
+            },
+            "Worms": {
+              "support": 24,
+              "prevalence": 0.0012461706215275974,
+              "precision": 0.5357142857142857,
+              "recall": 0.625,
+              "f1": 0.5769230769230769,
+              "fpr": 0.0006758513127112035,
+              "pr_auc_ovr": 0.3958323191719174,
+              "tn": 19222,
+              "fp": 13,
+              "fn": 9,
+              "tp": 15
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Analysis",
+              "Backdoor",
+              "DoS",
+              "Exploits",
+              "Fuzzers",
+              "Generic",
+              "Normal",
+              "Reconnaissance",
+              "Shellcode",
+              "Worms"
+            ],
+            "matrix": [
+              [
+                143,
+                73,
+                1,
+                3,
+                0,
+                0,
+                4,
+                0,
+                0,
+                0
+              ],
+              [
+                74,
+                124,
+                4,
+                6,
+                1,
+                2,
+                1,
+                6,
+                6,
+                0
+              ],
+              [
+                88,
+                92,
+                248,
+                164,
+                24,
+                7,
+                1,
+                12,
+                36,
+                1
+              ],
+              [
+                120,
+                98,
+                305,
+                2868,
+                120,
+                43,
+                7,
+                226,
+                74,
+                10
+              ],
+              [
+                84,
+                97,
+                19,
+                34,
+                2316,
+                16,
+                58,
+                4,
+                141,
+                1
+              ],
+              [
+                19,
+                20,
+                12,
+                33,
+                7,
+                261,
+                1,
+                1,
+                5,
+                0
+              ],
+              [
+                130,
+                7,
+                33,
+                70,
+                1212,
+                3,
+                8139,
+                10,
+                122,
+                1
+              ],
+              [
+                76,
+                94,
+                8,
+                29,
+                1,
+                2,
+                0,
+                988,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                3,
+                0,
+                14,
+                1,
+                0,
+                1,
+                169,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                6,
+                1,
+                0,
+                0,
+                2,
+                0,
+                15
+              ]
+            ]
+          },
+          "top_confusions": [
+            {
+              "true": "Normal",
+              "predicted": "Fuzzers",
+              "count": 1212
+            },
+            {
+              "true": "Exploits",
+              "predicted": "DoS",
+              "count": 305
+            },
+            {
+              "true": "Exploits",
+              "predicted": "Reconnaissance",
+              "count": 226
+            },
+            {
+              "true": "DoS",
+              "predicted": "Exploits",
+              "count": 164
+            },
+            {
+              "true": "Fuzzers",
+              "predicted": "Shellcode",
+              "count": 141
+            }
+          ]
+        },
+        "test": {
+          "n_samples": 47985,
+          "accuracy": 0.6626445764301344,
+          "macro_f1": 0.5096006116815585,
+          "macro_recall": 0.6617964071141093,
+          "macro_fpr": 0.03697482000219011,
+          "macro_pr_auc": 0.561481178039888,
+          "pr_auc_definition": "average_precision one-vs-rest, moyenne macro",
+          "per_class": {
+            "Analysis": {
+              "support": 250,
+              "prevalence": 0.005209961446285298,
+              "precision": 0.04505632040050062,
+              "recall": 0.432,
+              "f1": 0.08160181337363052,
+              "fpr": 0.0479522363045983,
+              "pr_auc_ovr": 0.04517949314628163,
+              "tn": 45446,
+              "fp": 2289,
+              "fn": 142,
+              "tp": 108
+            },
+            "Backdoor": {
+              "support": 267,
+              "prevalence": 0.005564238824632698,
+              "precision": 0.2011747430249633,
+              "recall": 0.5131086142322098,
+              "f1": 0.2890295358649789,
+              "fpr": 0.011400310155496878,
+              "pr_auc_ovr": 0.31388402408624505,
+              "tn": 47174,
+              "fp": 544,
+              "fn": 130,
+              "tp": 137
+            },
+            "DoS": {
+              "support": 1380,
+              "prevalence": 0.02875898718349484,
+              "precision": 0.3401639344262295,
+              "recall": 0.4210144927536232,
+              "f1": 0.37629533678756477,
+              "fpr": 0.02418195472588778,
+              "pr_auc_ovr": 0.3930304602066054,
+              "tn": 45478,
+              "fp": 1127,
+              "fn": 799,
+              "tp": 581
+            },
+            "Exploits": {
+              "support": 7280,
+              "prevalence": 0.15171407731582787,
+              "precision": 0.8281973495130129,
+              "recall": 0.7125,
+              "f1": 0.7660045780107805,
+              "fpr": 0.026434099005036238,
+              "pr_auc_ovr": 0.8706829356830319,
+              "tn": 39629,
+              "fp": 1076,
+              "fn": 2093,
+              "tp": 5187
+            },
+            "Fuzzers": {
+              "support": 4225,
+              "prevalence": 0.08804834844222152,
+              "precision": 0.2907550583977628,
+              "recall": 0.8366863905325443,
+              "f1": 0.43154489409754015,
+              "fpr": 0.19705210237659965,
+              "pr_auc_ovr": 0.4590610736892913,
+              "tn": 35137,
+              "fp": 8623,
+              "fn": 690,
+              "tp": 3535
+            },
+            "Generic": {
+              "support": 1234,
+              "prevalence": 0.02571636969886423,
+              "precision": 0.8352601156069365,
+              "recall": 0.7025931928687196,
+              "f1": 0.7632042253521126,
+              "fpr": 0.0036576757716412483,
+              "pr_auc_ovr": 0.8436622147887438,
+              "tn": 46580,
+              "fp": 171,
+              "fn": 367,
+              "tp": 867
+            },
+            "Normal": {
+              "support": 31095,
+              "prevalence": 0.6480150046889653,
+              "precision": 0.9876423921887714,
+              "recall": 0.6245698665380286,
+              "f1": 0.7652239011800863,
+              "fpr": 0.014387211367673179,
+              "pr_auc_ovr": 0.9719995985666543,
+              "tn": 16647,
+              "fp": 243,
+              "fn": 11674,
+              "tp": 19421
+            },
+            "Reconnaissance": {
+              "support": 1918,
+              "prevalence": 0.0399708242159008,
+              "precision": 0.785377358490566,
+              "recall": 0.8680917622523462,
+              "f1": 0.8246656760772659,
+              "fpr": 0.009876918401458745,
+              "pr_auc_ovr": 0.9144050281950018,
+              "tn": 45612,
+              "fp": 455,
+              "fn": 253,
+              "tp": 1665
+            },
+            "Shellcode": {
+              "support": 295,
+              "prevalence": 0.006147754506616651,
+              "precision": 0.1424083769633508,
+              "recall": 0.9220338983050848,
+              "f1": 0.24671201814058957,
+              "fpr": 0.03434682323338226,
+              "pr_auc_ovr": 0.40178240510550683,
+              "tn": 46052,
+              "fp": 1638,
+              "fn": 23,
+              "tp": 272
+            },
+            "Worms": {
+              "support": 41,
+              "prevalence": 0.0008544336771907888,
+              "precision": 0.5217391304347826,
+              "recall": 0.5853658536585366,
+              "f1": 0.5517241379310345,
+              "fpr": 0.0004588686801268146,
+              "pr_auc_ovr": 0.401124546931516,
+              "tn": 47922,
+              "fp": 22,
+              "fn": 17,
+              "tp": 24
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Analysis",
+              "Backdoor",
+              "DoS",
+              "Exploits",
+              "Fuzzers",
+              "Generic",
+              "Normal",
+              "Reconnaissance",
+              "Shellcode",
+              "Worms"
+            ],
+            "matrix": [
+              [
+                108,
+                84,
+                38,
+                1,
+                2,
+                0,
+                17,
+                0,
+                0,
+                0
+              ],
+              [
+                109,
+                137,
+                3,
+                7,
+                1,
+                0,
+                0,
+                0,
+                10,
+                0
+              ],
+              [
+                126,
+                122,
+                581,
+                354,
+                65,
+                21,
+                17,
+                26,
+                65,
+                3
+              ],
+              [
+                172,
+                148,
+                731,
+                5187,
+                231,
+                82,
+                67,
+                405,
+                247,
+                10
+              ],
+              [
+                108,
+                117,
+                58,
+                57,
+                3535,
+                22,
+                130,
+                11,
+                187,
+                0
+              ],
+              [
+                1,
+                18,
+                74,
+                212,
+                32,
+                867,
+                4,
+                0,
+                24,
+                2
+              ],
+              [
+                1754,
+                24,
+                198,
+                359,
+                8250,
+                41,
+                19421,
+                12,
+                1029,
+                7
+              ],
+              [
+                19,
+                29,
+                22,
+                76,
+                23,
+                2,
+                6,
+                1665,
+                76,
+                0
+              ],
+              [
+                0,
+                1,
+                2,
+                0,
+                16,
+                1,
+                2,
+                1,
+                272,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                10,
+                3,
+                2,
+                0,
+                0,
+                0,
+                24
+              ]
+            ]
+          },
+          "top_confusions": [
+            {
+              "true": "Normal",
+              "predicted": "Fuzzers",
+              "count": 8250
+            },
+            {
+              "true": "Normal",
+              "predicted": "Analysis",
+              "count": 1754
+            },
+            {
+              "true": "Normal",
+              "predicted": "Shellcode",
+              "count": 1029
+            },
+            {
+              "true": "Exploits",
+              "predicted": "DoS",
+              "count": 731
+            },
+            {
+              "true": "Exploits",
+              "predicted": "Reconnaissance",
+              "count": 405
+            }
+          ]
+        }
+      },
+      "inference": {
+        "val": {
+          "model_only": {
+            "n_rows": 19259,
+            "total_seconds": 0.5242966869845986,
+            "ms_per_1000_flows": 27.223463678519064,
+            "flows_per_second": 36733.01868597491
+          },
+          "end_to_end": {
+            "n_rows": 19259,
+            "total_seconds": 0.60046077799052,
+            "ms_per_1000_flows": 31.17819087130796,
+            "flows_per_second": 32073.701906811402
+          }
+        },
+        "test": {
+          "model_only": {
+            "n_rows": 47985,
+            "total_seconds": 1.24153679900337,
+            "ms_per_1000_flows": 25.87343542780807,
+            "flows_per_second": 38649.68000829249
+          },
+          "end_to_end": {
+            "n_rows": 47985,
+            "total_seconds": 1.387882090988569,
+            "ms_per_1000_flows": 28.92324874416107,
+            "flows_per_second": 34574.26269246039
+          }
+        }
+      },
+      "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)"
+    }
+  }
+}

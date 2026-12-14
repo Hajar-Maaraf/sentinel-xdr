@@ -1,0 +1,1719 @@
+{
+  "phase": "S9",
+  "project": "Sentinel-XDR AI",
+  "dataset": {
+    "raw_train_rows": 175341,
+    "raw_test_rows": 82332,
+    "train_rows": 77037,
+    "val_rows": 19259,
+    "test_rows": 47985,
+    "input_features": 34,
+    "encoded_features": 186,
+    "attack_classes": [
+      "Analysis",
+      "Backdoor",
+      "DoS",
+      "Exploits",
+      "Fuzzers",
+      "Generic",
+      "Normal",
+      "Reconnaissance",
+      "Shellcode",
+      "Worms"
+    ],
+    "test_label_distribution": {
+      "0": 31095,
+      "1": 16890
+    },
+    "test_attack_cat_distribution": {
+      "Normal": 31095,
+      "Exploits": 7280,
+      "Fuzzers": 4225,
+      "Reconnaissance": 1918,
+      "DoS": 1380,
+      "Generic": 1234,
+      "Shellcode": 295,
+      "Backdoor": 267,
+      "Analysis": 250,
+      "Worms": 41
+    },
+    "split_strategy": "StratifiedGroupKFold sur les features",
+    "random_state": 42,
+    "leakage_protection": "Doublons supprimés, conflits binaires nettoyés, recouvrement train/test retiré, prétraitement fit sur train uniquement.",
+    "demo": {
+      "path": "data/demo_unseen_sample.parquet",
+      "csv_path": "data/demo_unseen_sample.csv",
+      "n_rows": 300,
+      "per_class": 30,
+      "random_state": 42,
+      "sha256_parquet": "a7ef3671741a7f0dd8177f43c6b047bb2b36549c2ff00553a41df9ade7920a48",
+      "note": "Échantillon stratifié dédié à la démonstration; jamais utilisé pour entraîner ou calibrer."
+    }
+  },
+  "generated_at": "2026-12-13T22:30:54.145146+00:00",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.19.10+parrot7-amd64-x86_64-with-glibc2.41"
+  },
+  "protocol": "Split officiel UNSW-NB15 ; validation interne stratifiée ; prétraitement fit sur train ; seuils figés après validation ; test évalué une seule fois. S6 utilise une moitié de validation pour la calibration et le seuil, puis le test complet.",
+  "metric_definitions": {
+    "macro_f1": "Moyenne non pondérée des F1 par classe.",
+    "recall": "Recall de la classe Attack pour le binaire/l'anomalie ; moyenne macro pour attack_cat.",
+    "fpr": "Taux de faux positifs sur Normal pour le binaire/l'anomalie ; moyenne macro pour attack_cat.",
+    "pr_auc": "Average precision de la classe Attack pour le binaire/l'anomalie ; moyenne macro one-vs-rest pour attack_cat.",
+    "latency": "Millisecondes par 1 000 flux, bout-en-bout, CPU, sans SHAP."
+  },
+  "methods": [
+    {
+      "id": "logreg",
+      "name": "Régression logistique",
+      "family": "Baseline linéaire",
+      "source": "S3",
+      "targets": {
+        "label": {
+          "config": {
+            "class_weight": "balanced",
+            "solver": "lbfgs",
+            "max_iter_steps": [
+              1000,
+              3000
+            ],
+            "random_state": 42,
+            "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)"
+          },
+          "training": {
+            "fit_seconds": 4.326775023015216,
+            "n_train": 77037,
+            "n_features": 186,
+            "converged": true,
+            "n_iter": 201
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.8827561140246118,
+            "macro_f1": 0.8823284838698959,
+            "recall": 0.9526856903063365,
+            "recall_metric": "attack",
+            "fpr": 0.18577156368870154,
+            "fpr_metric": "attack",
+            "pr_auc": 0.9084195522436851,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.8142284363112985,
+              "Attack": 0.9526856903063365
+            },
+            "per_class_support": {
+              "Normal": 9727,
+              "Attack": 9532
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.718516202980098,
+            "macro_f1": 0.717366845941525,
+            "recall": 0.9300769686204855,
+            "recall_metric": "attack",
+            "fpr": 0.39639813474835184,
+            "fpr_metric": "attack",
+            "pr_auc": 0.665534388796719,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.6036018652516482,
+              "Attack": 0.9300769686204855
+            },
+            "per_class_support": {
+              "Normal": 31095,
+              "Attack": 16890
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 0.14311755660212797,
+              "end_to_end_ms_per_1000_flows": 3.897584400517085,
+              "model_only_flows_per_second": 6987262.944825396,
+              "end_to_end_flows_per_second": 256569.17137376984
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 0.11546812542819276,
+              "end_to_end_ms_per_1000_flows": 3.6811438361756332,
+              "model_only_flows_per_second": 8660398.670989765,
+              "end_to_end_flows_per_second": 271654.69335175643
+            }
+          }
+        },
+        "attack_cat": {
+          "config": {
+            "class_weight": "balanced",
+            "solver": "lbfgs",
+            "max_iter_steps": [
+              1000,
+              3000
+            ],
+            "random_state": 42,
+            "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)"
+          },
+          "training": {
+            "fit_seconds": 81.5182016530307,
+            "n_train": 77037,
+            "n_features": 186,
+            "converged": true,
+            "n_iter": 636
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.6341450750298562,
+            "macro_f1": 0.41001894988772875,
+            "recall": 0.5865018064474155,
+            "recall_metric": "macro",
+            "fpr": 0.040109920053213115,
+            "fpr_metric": "macro",
+            "pr_auc": 0.41261050582853837,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.45089285714285715,
+              "Backdoor": 0.4419642857142857,
+              "DoS": 0.06686478454680535,
+              "Exploits": 0.4536295530870576,
+              "Fuzzers": 0.6277978339350181,
+              "Generic": 0.5933147632311978,
+              "Normal": 0.73702066413077,
+              "Reconnaissance": 0.7506255212677231,
+              "Shellcode": 0.9095744680851063,
+              "Worms": 0.8333333333333334
+            },
+            "per_class_support": {
+              "Analysis": 224,
+              "Backdoor": 224,
+              "DoS": 673,
+              "Exploits": 3871,
+              "Fuzzers": 2770,
+              "Generic": 359,
+              "Normal": 9727,
+              "Reconnaissance": 1199,
+              "Shellcode": 188,
+              "Worms": 24
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.5258726685422528,
+            "macro_f1": 0.3215252033373283,
+            "recall": 0.5378485902379113,
+            "recall_metric": "macro",
+            "fpr": 0.05194028218582082,
+            "fpr_metric": "macro",
+            "pr_auc": 0.3276775468096421,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.6,
+              "Backdoor": 0.22846441947565543,
+              "DoS": 0.050724637681159424,
+              "Exploits": 0.4059065934065934,
+              "Fuzzers": 0.637396449704142,
+              "Generic": 0.5048622366288493,
+              "Normal": 0.5408908184595594,
+              "Reconnaissance": 0.82429614181439,
+              "Shellcode": 0.8542372881355932,
+              "Worms": 0.7317073170731707
+            },
+            "per_class_support": {
+              "Analysis": 250,
+              "Backdoor": 267,
+              "DoS": 1380,
+              "Exploits": 7280,
+              "Fuzzers": 4225,
+              "Generic": 1234,
+              "Normal": 31095,
+              "Reconnaissance": 1918,
+              "Shellcode": 295,
+              "Worms": 41
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 0.7546619247913815,
+              "end_to_end_ms_per_1000_flows": 3.460209718261989,
+              "model_only_flows_per_second": 1325096.6653398336,
+              "end_to_end_flows_per_second": 288999.82412114745
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 0.6179736163034356,
+              "end_to_end_ms_per_1000_flows": 3.677832947789107,
+              "model_only_flows_per_second": 1618192.0613079746,
+              "end_to_end_flows_per_second": 271899.2445269
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Modèle linéaire : sous-apprend les interactions réseau complexes.",
+        "FPR test élevé malgré un rappel correct.",
+        "Sert de référence basse pour mesurer l'apport des arbres."
+      ]
+    },
+    {
+      "id": "randomforest",
+      "name": "Random Forest",
+      "family": "Ensemble d'arbres",
+      "source": "S4",
+      "targets": {
+        "label": {
+          "config": {
+            "n_estimators": 200,
+            "max_depth": 20,
+            "min_samples_leaf": 1,
+            "max_features": "sqrt"
+          },
+          "class_imbalance": {
+            "class_weight": "balanced_subsample"
+          },
+          "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)",
+          "training": {
+            "fit_seconds": 35.24651719199028,
+            "n_train": 77037,
+            "n_features": 186
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.9242432109663015,
+            "macro_f1": 0.9241615421646081,
+            "recall": 0.9668485102811583,
+            "recall_metric": "attack",
+            "fpr": 0.11750796751310784,
+            "fpr_metric": "attack",
+            "pr_auc": 0.98161647196334,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.8824920324868921,
+              "Attack": 0.9668485102811583
+            },
+            "per_class_support": {
+              "Normal": 9727,
+              "Attack": 9532
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.7955402730019798,
+            "macro_f1": 0.7924512975244657,
+            "recall": 0.9567791592658378,
+            "recall_metric": "attack",
+            "fpr": 0.29204052098408106,
+            "fpr_metric": "attack",
+            "pr_auc": 0.9318284441536907,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.7079594790159189,
+              "Attack": 0.9567791592658378
+            },
+            "per_class_support": {
+              "Normal": 31095,
+              "Attack": 16890
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 15.578361443082938,
+              "end_to_end_ms_per_1000_flows": 17.07170735774809,
+              "model_only_flows_per_second": 64191.60344004069,
+              "end_to_end_flows_per_second": 58576.44927038563
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 11.605995623902382,
+              "end_to_end_ms_per_1000_flows": 12.394116224253908,
+              "model_only_flows_per_second": 86162.36231732798,
+              "end_to_end_flows_per_second": 80683.44542736425
+            }
+          }
+        },
+        "attack_cat": {
+          "config": {
+            "n_estimators": 150,
+            "max_depth": 16,
+            "min_samples_leaf": 2,
+            "max_features": "sqrt"
+          },
+          "class_imbalance": {
+            "class_weight": "balanced_subsample"
+          },
+          "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)",
+          "training": {
+            "fit_seconds": 28.633390427043196,
+            "n_train": 77037,
+            "n_features": 186
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.7752219741419596,
+            "macro_f1": 0.5630215238579752,
+            "recall": 0.6725892985521651,
+            "recall_metric": "macro",
+            "fpr": 0.02468202460182404,
+            "fpr_metric": "macro",
+            "pr_auc": 0.5889425634678629,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.6830357142857143,
+              "Backdoor": 0.5625,
+              "DoS": 0.26151560178306094,
+              "Exploits": 0.7388271764401964,
+              "Fuzzers": 0.8158844765342961,
+              "Generic": 0.6573816155988857,
+              "Normal": 0.816284568726226,
+              "Reconnaissance": 0.8331943286071727,
+              "Shellcode": 0.898936170212766,
+              "Worms": 0.4583333333333333
+            },
+            "per_class_support": {
+              "Analysis": 224,
+              "Backdoor": 224,
+              "DoS": 673,
+              "Exploits": 3871,
+              "Fuzzers": 2770,
+              "Generic": 359,
+              "Normal": 9727,
+              "Reconnaissance": 1199,
+              "Shellcode": 188,
+              "Worms": 24
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.6414504532666458,
+            "macro_f1": 0.46453232535619476,
+            "recall": 0.6130733578359486,
+            "recall_metric": "macro",
+            "fpr": 0.03878332968479697,
+            "fpr_metric": "macro",
+            "pr_auc": 0.5270361092124768,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.484,
+              "Backdoor": 0.4606741573033708,
+              "DoS": 0.2688405797101449,
+              "Exploits": 0.7472527472527473,
+              "Fuzzers": 0.8118343195266272,
+              "Generic": 0.5875202593192869,
+              "Normal": 0.5983277054188776,
+              "Reconnaissance": 0.8769551616266945,
+              "Shellcode": 0.9050847457627119,
+              "Worms": 0.3902439024390244
+            },
+            "per_class_support": {
+              "Analysis": 250,
+              "Backdoor": 267,
+              "DoS": 1380,
+              "Exploits": 7280,
+              "Fuzzers": 4225,
+              "Generic": 1234,
+              "Normal": 31095,
+              "Reconnaissance": 1918,
+              "Shellcode": 295,
+              "Worms": 41
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 11.995377747219258,
+              "end_to_end_ms_per_1000_flows": 14.588481541480256,
+              "model_only_flows_per_second": 83365.44467987411,
+              "end_to_end_flows_per_second": 68547.23002915988
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 11.97200925197622,
+              "end_to_end_ms_per_1000_flows": 16.58127835847036,
+              "model_only_flows_per_second": 83528.16799192918,
+              "end_to_end_flows_per_second": 60308.98091094172
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Bon rappel mais FPR test supérieur à XGBoost.",
+        "Plus lent à l'inférence que XGBoost sur ce pipeline.",
+        "Le multi-classe reste limité sur les classes rares."
+      ]
+    },
+    {
+      "id": "xgboost",
+      "name": "XGBoost brut",
+      "family": "Boosting d'arbres",
+      "source": "S4",
+      "targets": {
+        "label": {
+          "config": {
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.1
+          },
+          "class_imbalance": {
+            "scale_pos_weight": 1.0204306433423378
+          },
+          "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)",
+          "training": {
+            "fit_seconds": 4.7354184439755045,
+            "n_train": 77037,
+            "n_features": 186
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.9278259515031934,
+            "macro_f1": 0.9278194343940542,
+            "recall": 0.9469156525388166,
+            "recall_metric": "attack",
+            "fpr": 0.09088105273979644,
+            "fpr_metric": "attack",
+            "pr_auc": 0.9827022416545881,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.9091189472602036,
+              "Attack": 0.9469156525388166
+            },
+            "per_class_support": {
+              "Normal": 9727,
+              "Attack": 9532
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.8276544753568824,
+            "macro_f1": 0.8228317082597452,
+            "recall": 0.9413262285375962,
+            "recall_metric": "attack",
+            "fpr": 0.23408908184595595,
+            "fpr_metric": "attack",
+            "pr_auc": 0.9395178344621415,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.7659109181540441,
+              "Attack": 0.9413262285375962
+            },
+            "per_class_support": {
+              "Normal": 31095,
+              "Attack": 16890
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 2.6865001819423164,
+              "end_to_end_ms_per_1000_flows": 6.271700193658003,
+              "model_only_flows_per_second": 372231.5028011681,
+              "end_to_end_flows_per_second": 159446.3971685395
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 3.042561175540203,
+              "end_to_end_ms_per_1000_flows": 5.8282127332070806,
+              "model_only_flows_per_second": 328670.466197759,
+              "end_to_end_flows_per_second": 171579.18658362556
+            }
+          }
+        },
+        "attack_cat": {
+          "config": {
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.1
+          },
+          "class_imbalance": {
+            "sample_weight": "balanced par classe sur train"
+          },
+          "decision_rule": "argmax des probabilités (seuil 0.5 en binaire)",
+          "training": {
+            "fit_seconds": 65.41858968004817,
+            "n_train": 77037,
+            "n_features": 186
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.7929279817228309,
+            "macro_f1": 0.6002483409943614,
+            "recall": 0.704917722344484,
+            "recall_metric": "macro",
+            "fpr": 0.02299836695313579,
+            "fpr_metric": "macro",
+            "pr_auc": 0.631529588049216,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.6383928571428571,
+              "Backdoor": 0.5535714285714286,
+              "DoS": 0.3684992570579495,
+              "Exploits": 0.7408938258847843,
+              "Fuzzers": 0.836101083032491,
+              "Generic": 0.7270194986072424,
+              "Normal": 0.8367430862547548,
+              "Reconnaissance": 0.8240200166805671,
+              "Shellcode": 0.898936170212766,
+              "Worms": 0.625
+            },
+            "per_class_support": {
+              "Analysis": 224,
+              "Backdoor": 224,
+              "DoS": 673,
+              "Exploits": 3871,
+              "Fuzzers": 2770,
+              "Generic": 359,
+              "Normal": 9727,
+              "Reconnaissance": 1199,
+              "Shellcode": 188,
+              "Worms": 24
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.6626445764301344,
+            "macro_f1": 0.5096006116815585,
+            "recall": 0.6617964071141093,
+            "recall_metric": "macro",
+            "fpr": 0.03697482000219011,
+            "fpr_metric": "macro",
+            "pr_auc": 0.561481178039888,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.432,
+              "Backdoor": 0.5131086142322098,
+              "DoS": 0.4210144927536232,
+              "Exploits": 0.7125,
+              "Fuzzers": 0.8366863905325443,
+              "Generic": 0.7025931928687196,
+              "Normal": 0.6245698665380286,
+              "Reconnaissance": 0.8680917622523462,
+              "Shellcode": 0.9220338983050848,
+              "Worms": 0.5853658536585366
+            },
+            "per_class_support": {
+              "Analysis": 250,
+              "Backdoor": 267,
+              "DoS": 1380,
+              "Exploits": 7280,
+              "Fuzzers": 4225,
+              "Generic": 1234,
+              "Normal": 31095,
+              "Reconnaissance": 1918,
+              "Shellcode": 295,
+              "Worms": 41
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 27.223463678519064,
+              "end_to_end_ms_per_1000_flows": 31.17819087130796,
+              "model_only_flows_per_second": 36733.01868597491,
+              "end_to_end_flows_per_second": 32073.701906811402
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 25.87343542780807,
+              "end_to_end_ms_per_1000_flows": 28.92324874416107,
+              "model_only_flows_per_second": 38649.68000829249,
+              "end_to_end_flows_per_second": 34574.26269246039
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Meilleur compromis supervisé de la phase S4.",
+        "Seuil binaire 0,5 : le rappel peut être amélioré au prix du FPR.",
+        "Le typage multi-classe reste la partie la plus fragile."
+      ]
+    },
+    {
+      "id": "mlp",
+      "name": "MLP PyTorch",
+      "family": "Réseau de neurones",
+      "source": "S5",
+      "targets": {
+        "label": {
+          "config": {
+            "architecture": {
+              "input_dim": 186,
+              "hidden_dims": [
+                128,
+                64
+              ],
+              "output_dim": 1,
+              "dropout": 0.2,
+              "activation": "ReLU",
+              "parameters": 32257
+            },
+            "training_config": {
+              "optimizer": "Adam",
+              "learning_rate": 0.001,
+              "weight_decay": 0.0001,
+              "batch_size": 512,
+              "eval_batch_size": 4096,
+              "max_epochs": 80,
+              "patience": 12,
+              "grad_clip_norm": 5.0,
+              "random_state": 42,
+              "early_stopping_metric": "macro_f1_val",
+              "decision_rule": "seuil 0.5 en binaire, argmax en multi-classe"
+            },
+            "class_imbalance": {
+              "n_normal": 38908,
+              "n_attack": 38129,
+              "pos_weight": 1.0204306433423378
+            }
+          },
+          "training": {
+            "fit_seconds": 323.9595203989884,
+            "n_train": 77037,
+            "n_features": 186
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.9135469131315229,
+            "macro_f1": 0.913479395588529,
+            "recall": 0.9511120436424675,
+            "recall_metric": "attack",
+            "fpr": 0.1232651382749049,
+            "fpr_metric": "attack",
+            "pr_auc": 0.9744400334373597,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.8767348617250951,
+              "Attack": 0.9511120436424675
+            },
+            "per_class_support": {
+              "Normal": 9727,
+              "Attack": 9532
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.7819735333958528,
+            "macro_f1": 0.7785701322540302,
+            "recall": 0.9346950858496151,
+            "recall_metric": "attack",
+            "fpr": 0.30098086509085065,
+            "fpr_metric": "attack",
+            "pr_auc": 0.907766203841768,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.6990191349091494,
+              "Attack": 0.9346950858496151
+            },
+            "per_class_support": {
+              "Normal": 31095,
+              "Attack": 16890
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 1.4018037276549193,
+              "end_to_end_ms_per_1000_flows": 9.716319694607913,
+              "model_only_flows_per_second": 713366.6292020085,
+              "end_to_end_flows_per_second": 102919.62712537666
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 1.2017805984239287,
+              "end_to_end_ms_per_1000_flows": 7.832229968449191,
+              "model_only_flows_per_second": 832098.6387294376,
+              "end_to_end_flows_per_second": 127677.55850228226
+            }
+          },
+          "history": {
+            "epochs": 79,
+            "early_stopping_metric": "macro_f1_val"
+          }
+        },
+        "attack_cat": {
+          "config": {
+            "architecture": {
+              "input_dim": 186,
+              "hidden_dims": [
+                128,
+                64
+              ],
+              "output_dim": 10,
+              "dropout": 0.2,
+              "activation": "ReLU",
+              "parameters": 32842
+            },
+            "training_config": {
+              "optimizer": "Adam",
+              "learning_rate": 0.001,
+              "weight_decay": 0.0001,
+              "batch_size": 512,
+              "eval_batch_size": 4096,
+              "max_epochs": 80,
+              "patience": 12,
+              "grad_clip_norm": 5.0,
+              "random_state": 42,
+              "early_stopping_metric": "macro_f1_val",
+              "decision_rule": "seuil 0.5 en binaire, argmax en multi-classe"
+            },
+            "class_imbalance": {
+              "class_weights": {
+                "Normal": 0.19799784106096432,
+                "Exploits": 0.4974943493703584,
+                "Fuzzers": 0.6952797833935018,
+                "Reconnaissance": 1.6069461827284106,
+                "DoS": 2.863828996282528,
+                "Generic": 5.360960334029228,
+                "Backdoor": 8.58829431438127,
+                "Analysis": 8.607486033519553,
+                "Shellcode": 10.244281914893618,
+                "Worms": 77.81515151515151
+              }
+            }
+          },
+          "training": {
+            "fit_seconds": 140.1454873700277,
+            "n_train": 77037,
+            "n_features": 186
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.7037748585077107,
+            "macro_f1": 0.46114347977974307,
+            "recall": 0.6374084874624046,
+            "recall_metric": "macro",
+            "fpr": 0.031952360889489786,
+            "fpr_metric": "macro",
+            "pr_auc": 0.48847548354044534,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.5848214285714286,
+              "Backdoor": 0.5848214285714286,
+              "DoS": 0.23328380386329867,
+              "Exploits": 0.5099457504520796,
+              "Fuzzers": 0.6855595667870036,
+              "Generic": 0.584958217270195,
+              "Normal": 0.8119666906548781,
+              "Reconnaissance": 0.8140116763969975,
+              "Shellcode": 0.8563829787234043,
+              "Worms": 0.7083333333333334
+            },
+            "per_class_support": {
+              "Analysis": 224,
+              "Backdoor": 224,
+              "DoS": 673,
+              "Exploits": 3871,
+              "Fuzzers": 2770,
+              "Generic": 359,
+              "Normal": 9727,
+              "Reconnaissance": 1199,
+              "Shellcode": 188,
+              "Worms": 24
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.5909763467750339,
+            "macro_f1": 0.3728242466741949,
+            "recall": 0.5953293462100132,
+            "recall_metric": "macro",
+            "fpr": 0.04391431905182448,
+            "fpr_metric": "macro",
+            "pr_auc": 0.4079011224403784,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.428,
+              "Backdoor": 0.4681647940074906,
+              "DoS": 0.26666666666666666,
+              "Exploits": 0.5039835164835165,
+              "Fuzzers": 0.7067455621301775,
+              "Generic": 0.5,
+              "Normal": 0.596333815726001,
+              "Reconnaissance": 0.8717413972888426,
+              "Shellcode": 0.8067796610169492,
+              "Worms": 0.8048780487804879
+            },
+            "per_class_support": {
+              "Analysis": 250,
+              "Backdoor": 267,
+              "DoS": 1380,
+              "Exploits": 7280,
+              "Fuzzers": 4225,
+              "Generic": 1234,
+              "Normal": 31095,
+              "Reconnaissance": 1918,
+              "Shellcode": 295,
+              "Worms": 41
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 0.7696456206341843,
+              "end_to_end_ms_per_1000_flows": 17.67285617136691,
+              "model_only_flows_per_second": 1299299.2790318287,
+              "end_to_end_flows_per_second": 56583.9494365474
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 1.1023380846519564,
+              "end_to_end_ms_per_1000_flows": 8.411756611376848,
+              "model_only_flows_per_second": 907162.7061816814,
+              "end_to_end_flows_per_second": 118881.23327861224
+            }
+          },
+          "history": {
+            "epochs": 42,
+            "early_stopping_metric": "macro_f1_val"
+          }
+        }
+      },
+      "limitations": [
+        "Inférieur à XGBoost sur les deux cibles en Macro-F1 test.",
+        "Entraînement plus long et dépendant de l'early stopping.",
+        "Pas retenu pour le pipeline final, mais utile comme comparaison."
+      ]
+    },
+    {
+      "id": "isolation_forest",
+      "name": "Isolation Forest",
+      "family": "Détection d'anomalies",
+      "source": "S4",
+      "targets": {
+        "anomaly": {
+          "config": {
+            "n_estimators": 200,
+            "max_samples": "auto",
+            "contamination": "auto",
+            "max_features": 1.0,
+            "bootstrap": false,
+            "random_state": 42
+          },
+          "threshold": -0.0785818682601351,
+          "decision_rule": "Anomalie si score >= seuil S4 figé",
+          "training": {
+            "fit_seconds": 1.5430746210040525,
+            "n_features": 186,
+            "n_train_normal": 38908
+          },
+          "val": {
+            "n_samples": 19259,
+            "accuracy": 0.662391609117815,
+            "macro_f1": 0.6595970278759716,
+            "recall": 0.577633235417541,
+            "recall_metric": "attack",
+            "fpr": 0.25454919296802714,
+            "fpr_metric": "attack",
+            "pr_auc": 0.6426111665381896,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.7454508070319729,
+              "Attack": 0.577633235417541
+            },
+            "per_class_support": {
+              "Normal": 9727,
+              "Attack": 9532
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.6394498280712723,
+            "macro_f1": 0.6062166480007907,
+            "recall": 0.4956779159265838,
+            "recall_metric": "attack",
+            "fpr": 0.28245698665380287,
+            "fpr_metric": "attack",
+            "pr_auc": 0.464796844968136,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.7175430133461972,
+              "Attack": 0.4956779159265838
+            },
+            "per_class_support": {
+              "Normal": 31095,
+              "Attack": 16890
+            }
+          },
+          "latency": {
+            "val": {
+              "model_only_ms_per_1000_flows": 23.099207850529513,
+              "end_to_end_ms_per_1000_flows": 25.987866920060657,
+              "model_only_flows_per_second": 43291.527851119645,
+              "end_to_end_flows_per_second": 38479.495184272935
+            },
+            "test": {
+              "model_only_ms_per_1000_flows": 21.12361756710917,
+              "end_to_end_ms_per_1000_flows": 24.186101907013533,
+              "model_only_flows_per_second": 47340.376089608064,
+              "end_to_end_flows_per_second": 41346.059147713175
+            }
+          },
+          "detection_by_attack_cat": {
+            "val": {
+              "Analysis": {
+                "support": 224,
+                "detected": 223,
+                "rate": 0.9955357142857143
+              },
+              "Backdoor": {
+                "support": 224,
+                "detected": 181,
+                "rate": 0.8080357142857143
+              },
+              "DoS": {
+                "support": 673,
+                "detected": 509,
+                "rate": 0.7563150074294205
+              },
+              "Exploits": {
+                "support": 3871,
+                "detected": 2697,
+                "rate": 0.6967191940067166
+              },
+              "Fuzzers": {
+                "support": 2770,
+                "detected": 982,
+                "rate": 0.35451263537906136
+              },
+              "Generic": {
+                "support": 359,
+                "detected": 331,
+                "rate": 0.9220055710306406
+              },
+              "Reconnaissance": {
+                "support": 1199,
+                "detected": 484,
+                "rate": 0.4036697247706422
+              },
+              "Shellcode": {
+                "support": 188,
+                "detected": 80,
+                "rate": 0.425531914893617
+              },
+              "Worms": {
+                "support": 24,
+                "detected": 19,
+                "rate": 0.7916666666666666
+              }
+            },
+            "test": {
+              "Analysis": {
+                "support": 250,
+                "detected": 196,
+                "rate": 0.784
+              },
+              "Backdoor": {
+                "support": 267,
+                "detected": 217,
+                "rate": 0.8127340823970037
+              },
+              "DoS": {
+                "support": 1380,
+                "detected": 916,
+                "rate": 0.663768115942029
+              },
+              "Exploits": {
+                "support": 7280,
+                "detected": 4159,
+                "rate": 0.5712912087912088
+              },
+              "Fuzzers": {
+                "support": 4225,
+                "detected": 1334,
+                "rate": 0.3157396449704142
+              },
+              "Generic": {
+                "support": 1234,
+                "detected": 968,
+                "rate": 0.7844408427876823
+              },
+              "Reconnaissance": {
+                "support": 1918,
+                "detected": 445,
+                "rate": 0.23201251303441084
+              },
+              "Shellcode": {
+                "support": 295,
+                "detected": 104,
+                "rate": 0.3525423728813559
+              },
+              "Worms": {
+                "support": 41,
+                "detected": 33,
+                "rate": 0.8048780487804879
+              }
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Apprentissage non supervisé : ne connaît pas les attaques.",
+        "FPR test élevé (28,2 %) et rappel attaque faible (49,6 %).",
+        "Ne prédit pas attack_cat : signal complémentaire, pas classifieur principal."
+      ]
+    },
+    {
+      "id": "xgboost_calibrated",
+      "name": "XGBoost calibré",
+      "family": "Boosting d'arbres + calibration sigmoïde",
+      "source": "S6",
+      "targets": {
+        "label": {
+          "config": {
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.1
+          },
+          "decision_rule": "attaque si probabilité calibrée >= seuil retenu sur val",
+          "threshold": 0.45841869513220385,
+          "training": {
+            "fit_seconds": 4.91986587701831,
+            "n_train": 77037,
+            "n_features": 186
+          },
+          "validation_note": "Validation réduite à 9 630 flux (moitié dédiée).",
+          "val": {
+            "n_samples": 9630,
+            "accuracy": 0.9283489096573209,
+            "macro_f1": 0.9283260449477364,
+            "recall": 0.955937893411666,
+            "recall_metric": "attack",
+            "fpr": 0.09868421052631579,
+            "fpr_metric": "attack",
+            "pr_auc": 0.9826604395700493,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.9013157894736842,
+              "Attack": 0.955937893411666
+            },
+            "per_class_support": {
+              "Normal": 4864,
+              "Attack": 4766
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.8184849432114203,
+            "macro_f1": 0.8143314525927983,
+            "recall": 0.9502072232089994,
+            "recall_metric": "attack",
+            "fpr": 0.2530631934394597,
+            "fpr_metric": "attack",
+            "pr_auc": 0.9395178349523476,
+            "pr_auc_metric": "attack",
+            "per_class_recall": {
+              "Normal": 0.7469368065605403,
+              "Attack": 0.9502072232089994
+            },
+            "per_class_support": {
+              "Normal": 31095,
+              "Attack": 16890
+            }
+          },
+          "latency": {
+            "val": null,
+            "test": {
+              "model_only_ms_per_1000_flows": 2.912725309332926,
+              "end_to_end_ms_per_1000_flows": 6.317886527493011,
+              "measurement": "Médiane de plusieurs passes sur le test complet, CPU, sans SHAP."
+            }
+          },
+          "calibration": {
+            "val_threshold_half_uncalibrated": {
+              "ece": 0.0031792576597263413,
+              "log_loss": 0.1517598547372441,
+              "brier": 0.048561013014318685
+            },
+            "val_threshold_half_calibrated": {
+              "ece": 0.0016174345358321736,
+              "log_loss": 0.15168547929590454,
+              "brier": 0.04852169895970392
+            },
+            "test_uncalibrated": {
+              "ece": 0.11143013052535941,
+              "log_loss": 0.310802236295403,
+              "brier": 0.10807653628762708
+            },
+            "test_calibrated": {
+              "ece": 0.10762775397607992,
+              "log_loss": 0.3068404165421887,
+              "brier": 0.10612348351740762
+            }
+          },
+          "fpr_budget_status": {
+            "fpr_budget": 0.1,
+            "test_fpr_attack": 0.2530631934394597,
+            "within_budget": false
+          }
+        },
+        "attack_cat": {
+          "config": {
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.1
+          },
+          "decision_rule": "argmax des probabilités calibrées",
+          "threshold": null,
+          "training": {
+            "fit_seconds": 56.05697236798005,
+            "n_train": 77037,
+            "n_features": 186
+          },
+          "validation_note": "Validation réduite à 9 630 flux (moitié dédiée).",
+          "val": {
+            "n_samples": 9630,
+            "accuracy": 0.8240913811007269,
+            "macro_f1": 0.5972316723947906,
+            "recall": 0.6362110004682735,
+            "recall_metric": "macro",
+            "fpr": 0.021781776685438063,
+            "fpr_metric": "macro",
+            "pr_auc": 0.6595597868295802,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.49107142857142855,
+              "Backdoor": 0.6964285714285714,
+              "DoS": 0.18154761904761904,
+              "Exploits": 0.8558884297520661,
+              "Fuzzers": 0.7472924187725631,
+              "Generic": 0.6927374301675978,
+              "Normal": 0.905016447368421,
+              "Reconnaissance": 0.7566666666666667,
+              "Shellcode": 0.7021276595744681,
+              "Worms": 0.3333333333333333
+            },
+            "per_class_support": {
+              "Analysis": 112,
+              "Backdoor": 112,
+              "DoS": 336,
+              "Exploits": 1936,
+              "Fuzzers": 1385,
+              "Generic": 179,
+              "Normal": 4864,
+              "Reconnaissance": 600,
+              "Shellcode": 94,
+              "Worms": 12
+            }
+          },
+          "test": {
+            "n_samples": 47985,
+            "accuracy": 0.7425653850161509,
+            "macro_f1": 0.526099912388006,
+            "recall": 0.6041258661397453,
+            "recall_metric": "macro",
+            "fpr": 0.032251946545165985,
+            "fpr_metric": "macro",
+            "pr_auc": 0.5669390319113589,
+            "pr_auc_metric": "macro",
+            "per_class_recall": {
+              "Analysis": 0.324,
+              "Backdoor": 0.6104868913857678,
+              "DoS": 0.22318840579710145,
+              "Exploits": 0.8480769230769231,
+              "Fuzzers": 0.6977514792899409,
+              "Generic": 0.6126418152350082,
+              "Normal": 0.7522752854156617,
+              "Reconnaissance": 0.8253388946819604,
+              "Shellcode": 0.7084745762711865,
+              "Worms": 0.43902439024390244
+            },
+            "per_class_support": {
+              "Analysis": 250,
+              "Backdoor": 267,
+              "DoS": 1380,
+              "Exploits": 7280,
+              "Fuzzers": 4225,
+              "Generic": 1234,
+              "Normal": 31095,
+              "Reconnaissance": 1918,
+              "Shellcode": 295,
+              "Worms": 41
+            }
+          },
+          "latency": {
+            "val": null,
+            "test": {
+              "model_only_ms_per_1000_flows": 28.19123077988966,
+              "end_to_end_ms_per_1000_flows": 28.883807398099364,
+              "measurement": "Médiane de plusieurs passes sur le test complet, CPU, sans SHAP."
+            }
+          },
+          "calibration": {
+            "val_threshold_half_uncalibrated": {
+              "ece": 0.0480368441862524,
+              "log_loss": 0.5375926570348849,
+              "brier": 0.2726599956593738
+            },
+            "val_threshold_half_calibrated": {
+              "ece": 0.016554884299620074,
+              "log_loss": 0.4451643554922853,
+              "brier": 0.22936734136064063
+            },
+            "test_uncalibrated": {
+              "ece": 0.15754041869139937,
+              "log_loss": 0.7974132842108241,
+              "brier": 0.43120593625742726
+            },
+            "test_calibrated": {
+              "ece": 0.037186191052846033,
+              "log_loss": 0.559546067611965,
+              "brier": 0.31256487710902114
+            }
+          },
+          "fpr_budget_status": null
+        }
+      },
+      "deployed_pipeline_latency": {
+        "measurement": "Médiane de plusieurs passes sur le test complet, CPU, sans SHAP.",
+        "n_rows": 47985,
+        "repeats": 3,
+        "preprocessing_ms_per_1000_flows": 3.441319703093895,
+        "binary_model_only_ms_per_1000_flows": 2.912725309332926,
+        "binary_end_to_end_ms_per_1000_flows": 6.317886527493011,
+        "multiclass_model_only_ms_per_1000_flows": 28.19123077988966,
+        "multiclass_end_to_end_ms_per_1000_flows": 28.883807398099364,
+        "deployed_end_to_end_ms_per_1000_flows": 55.06311361912304,
+        "deployed_end_to_end_flows_per_second": 18160.97808992601
+      },
+      "limitations": [
+        "La calibration améliore le rappel mais augmente le FPR.",
+        "Le seuil binaire est figé à 0,4584 après sélection sur validation.",
+        "Le budget FPR de 10 % est tenu en validation mais pas sur le test.",
+        "La latence du pipeline complet inclut trois modèles (binaire, multi, IF)."
+      ]
+    }
+  ],
+  "comparison_test": {
+    "binary": [
+      {
+        "model": "Régression logistique",
+        "source": "S3",
+        "macro_f1": 0.717366845941525,
+        "recall": 0.9300769686204855,
+        "recall_metric": "attack",
+        "fpr": 0.39639813474835184,
+        "fpr_metric": "attack",
+        "pr_auc": 0.665534388796719,
+        "pr_auc_metric": "attack",
+        "latency_end_to_end_ms_per_1000_flows": 3.6811438361756332
+      },
+      {
+        "model": "Random Forest",
+        "source": "S4",
+        "macro_f1": 0.7924512975244657,
+        "recall": 0.9567791592658378,
+        "recall_metric": "attack",
+        "fpr": 0.29204052098408106,
+        "fpr_metric": "attack",
+        "pr_auc": 0.9318284441536907,
+        "pr_auc_metric": "attack",
+        "latency_end_to_end_ms_per_1000_flows": 12.394116224253908
+      },
+      {
+        "model": "XGBoost brut",
+        "source": "S4",
+        "macro_f1": 0.8228317082597452,
+        "recall": 0.9413262285375962,
+        "recall_metric": "attack",
+        "fpr": 0.23408908184595595,
+        "fpr_metric": "attack",
+        "pr_auc": 0.9395178344621415,
+        "pr_auc_metric": "attack",
+        "latency_end_to_end_ms_per_1000_flows": 5.8282127332070806
+      },
+      {
+        "model": "MLP PyTorch",
+        "source": "S5",
+        "macro_f1": 0.7785701322540302,
+        "recall": 0.9346950858496151,
+        "recall_metric": "attack",
+        "fpr": 0.30098086509085065,
+        "fpr_metric": "attack",
+        "pr_auc": 0.907766203841768,
+        "pr_auc_metric": "attack",
+        "latency_end_to_end_ms_per_1000_flows": 7.832229968449191
+      },
+      {
+        "model": "XGBoost calibré",
+        "source": "S6",
+        "macro_f1": 0.8143314525927983,
+        "recall": 0.9502072232089994,
+        "recall_metric": "attack",
+        "fpr": 0.2530631934394597,
+        "fpr_metric": "attack",
+        "pr_auc": 0.9395178349523476,
+        "pr_auc_metric": "attack",
+        "latency_end_to_end_ms_per_1000_flows": 6.317886527493011
+      }
+    ],
+    "multiclass": [
+      {
+        "model": "Régression logistique",
+        "source": "S3",
+        "macro_f1": 0.3215252033373283,
+        "recall": 0.5378485902379113,
+        "recall_metric": "macro",
+        "fpr": 0.05194028218582082,
+        "fpr_metric": "macro",
+        "pr_auc": 0.3276775468096421,
+        "pr_auc_metric": "macro",
+        "latency_end_to_end_ms_per_1000_flows": 3.677832947789107
+      },
+      {
+        "model": "Random Forest",
+        "source": "S4",
+        "macro_f1": 0.46453232535619476,
+        "recall": 0.6130733578359486,
+        "recall_metric": "macro",
+        "fpr": 0.03878332968479697,
+        "fpr_metric": "macro",
+        "pr_auc": 0.5270361092124768,
+        "pr_auc_metric": "macro",
+        "latency_end_to_end_ms_per_1000_flows": 16.58127835847036
+      },
+      {
+        "model": "XGBoost brut",
+        "source": "S4",
+        "macro_f1": 0.5096006116815585,
+        "recall": 0.6617964071141093,
+        "recall_metric": "macro",
+        "fpr": 0.03697482000219011,
+        "fpr_metric": "macro",
+        "pr_auc": 0.561481178039888,
+        "pr_auc_metric": "macro",
+        "latency_end_to_end_ms_per_1000_flows": 28.92324874416107
+      },
+      {
+        "model": "MLP PyTorch",
+        "source": "S5",
+        "macro_f1": 0.3728242466741949,
+        "recall": 0.5953293462100132,
+        "recall_metric": "macro",
+        "fpr": 0.04391431905182448,
+        "fpr_metric": "macro",
+        "pr_auc": 0.4079011224403784,
+        "pr_auc_metric": "macro",
+        "latency_end_to_end_ms_per_1000_flows": 8.411756611376848
+      },
+      {
+        "model": "XGBoost calibré",
+        "source": "S6",
+        "macro_f1": 0.526099912388006,
+        "recall": 0.6041258661397453,
+        "recall_metric": "macro",
+        "fpr": 0.032251946545165985,
+        "fpr_metric": "macro",
+        "pr_auc": 0.5669390319113589,
+        "pr_auc_metric": "macro",
+        "latency_end_to_end_ms_per_1000_flows": 28.883807398099364
+      }
+    ],
+    "anomaly": [
+      {
+        "model": "Isolation Forest",
+        "source": "S4",
+        "macro_f1": 0.6062166480007907,
+        "recall": 0.4956779159265838,
+        "recall_metric": "attack",
+        "fpr": 0.28245698665380287,
+        "fpr_metric": "attack",
+        "pr_auc": 0.464796844968136,
+        "pr_auc_metric": "attack",
+        "latency_end_to_end_ms_per_1000_flows": 24.186101907013533
+      }
+    ]
+  },
+  "fpr_audit": {
+    "binary": {
+      "threshold": 0.45841869513220385,
+      "fpr_budget": 0.1,
+      "val": {
+        "n_samples": 19259,
+        "fpr": 0.09941400226174565,
+        "recall_attack": 0.9550986151909358,
+        "macro_f1": 0.927543215783339,
+        "confusion_matrix": {
+          "labels": [
+            "Normal",
+            "Attack"
+          ],
+          "matrix": [
+            [
+              8760,
+              967
+            ],
+            [
+              428,
+              9104
+            ]
+          ]
+        },
+        "tn": 8760,
+        "fp": 967,
+        "fn": 428,
+        "tp": 9104
+      },
+      "test": {
+        "n_samples": 47985,
+        "fpr": 0.2530631934394597,
+        "recall_attack": 0.9502072232089994,
+        "macro_f1": 0.8143314525927983,
+        "confusion_matrix": {
+          "labels": [
+            "Normal",
+            "Attack"
+          ],
+          "matrix": [
+            [
+              23226,
+              7869
+            ],
+            [
+              841,
+              16049
+            ]
+          ]
+        },
+        "tn": 23226,
+        "fp": 7869,
+        "fn": 841,
+        "tp": 16049
+      },
+      "delta_test_minus_val": 0.15364919117771406,
+      "budget_respected_on_val": true,
+      "budget_respected_on_test": false,
+      "s6_reference": {
+        "val_threshold_half_fpr": 0.09868421052631579,
+        "test_fpr": 0.2530631934394597
+      }
+    },
+    "anomaly": {
+      "threshold": -0.0785818682601351,
+      "val": {
+        "n_samples": 19259,
+        "fpr": 0.25454919296802714,
+        "recall_attack": 0.577633235417541,
+        "macro_f1": 0.6595970278759716,
+        "confusion_matrix": {
+          "labels": [
+            "Normal",
+            "Attack"
+          ],
+          "matrix": [
+            [
+              7251,
+              2476
+            ],
+            [
+              4026,
+              5506
+            ]
+          ]
+        },
+        "tn": 7251,
+        "fp": 2476,
+        "fn": 4026,
+        "tp": 5506
+      },
+      "test": {
+        "n_samples": 47985,
+        "fpr": 0.28245698665380287,
+        "recall_attack": 0.4956779159265838,
+        "macro_f1": 0.6062166480007907,
+        "confusion_matrix": {
+          "labels": [
+            "Normal",
+            "Attack"
+          ],
+          "matrix": [
+            [
+              22312,
+              8783
+            ],
+            [
+              8518,
+              8372
+            ]
+          ]
+        },
+        "tn": 22312,
+        "fp": 8783,
+        "fn": 8518,
+        "tp": 8372
+      },
+      "delta_test_minus_val": 0.027907793685775728
+    },
+    "notes": [
+      "FPR binaire calculé avec le seuil S6 figé 0.4584.",
+      "FPR anomalie calculé avec le seuil S4 figé -0.0786.",
+      "Le budget FPR de 10 % est vérifié sur val et sur test sans réajustement du seuil.",
+      "Le FPR test supérieur au FPR val illustre le décalage de distribution UNSW-NB15."
+    ]
+  },
+  "s8_pipeline_latency": {
+    "batch_sizes": [
+      1,
+      16,
+      64,
+      256,
+      1024
+    ],
+    "repeats": 9,
+    "rows": [
+      {
+        "batch_size": 1,
+        "preprocessing": {
+          "median_ms": 10.57455298723653,
+          "min_ms": 8.624582027550787,
+          "max_ms": 11.914229020476341,
+          "flows_per_second": 94.56664515341676
+        },
+        "scoring": {
+          "median_ms": 39.345995988696814,
+          "min_ms": 24.755603983066976,
+          "max_ms": 81.05215901741758,
+          "flows_per_second": 25.415546737901277
+        },
+        "shap_binary": {
+          "median_ms": 2.5430030073039234,
+          "min_ms": 2.350251015741378,
+          "max_ms": 5.518448015209287,
+          "flows_per_second": 393.23587000402097
+        },
+        "end_to_end": {
+          "median_ms": 49.46907894918695,
+          "min_ms": 33.52266596630216,
+          "max_ms": 72.66474596690387,
+          "flows_per_second": 20.21464763932977
+        }
+      },
+      {
+        "batch_size": 16,
+        "preprocessing": {
+          "median_ms": 10.841019975487143,
+          "min_ms": 8.704243984539062,
+          "max_ms": 13.517705956473947,
+          "flows_per_second": 1475.8758895544825
+        },
+        "scoring": {
+          "median_ms": 68.2289440301247,
+          "min_ms": 27.712067996617407,
+          "max_ms": 74.41808696603402,
+          "flows_per_second": 234.50458199874265
+        },
+        "shap_binary": {
+          "median_ms": 7.3032070067711174,
+          "min_ms": 4.691776004619896,
+          "max_ms": 20.590654981788248,
+          "flows_per_second": 2190.818360367673
+        },
+        "end_to_end": {
+          "median_ms": 51.125503960065544,
+          "min_ms": 33.609925012569875,
+          "max_ms": 105.12041801121086,
+          "flows_per_second": 312.9553502787513
+        }
+      },
+      {
+        "batch_size": 64,
+        "preprocessing": {
+          "median_ms": 10.183033999055624,
+          "min_ms": 9.00136400014162,
+          "max_ms": 11.736751010175794,
+          "flows_per_second": 6284.963794281289
+        },
+        "scoring": {
+          "median_ms": 51.56470398651436,
+          "min_ms": 38.148141000419855,
+          "max_ms": 72.60322198271751,
+          "flows_per_second": 1241.1590691325955
+        },
+        "shap_binary": {
+          "median_ms": 48.221827019006014,
+          "min_ms": 15.311314957216382,
+          "max_ms": 59.97946299612522,
+          "flows_per_second": 1327.1998171030564
+        },
+        "end_to_end": {
+          "median_ms": 62.090018996968865,
+          "min_ms": 45.37930799415335,
+          "max_ms": 96.39659599633887,
+          "flows_per_second": 1030.7614820205542
+        }
+      },
+      {
+        "batch_size": 256,
+        "preprocessing": {
+          "median_ms": 12.203433027025312,
+          "min_ms": 8.408922993112355,
+          "max_ms": 15.12573502259329,
+          "flows_per_second": 20977.703522694886
+        },
+        "scoring": {
+          "median_ms": 52.77181195560843,
+          "min_ms": 32.00198500417173,
+          "max_ms": 90.66350798821077,
+          "flows_per_second": 4851.074664924275
+        },
+        "shap_binary": {
+          "median_ms": 109.84385898336768,
+          "min_ms": 89.25433899275959,
+          "max_ms": 138.4653730201535,
+          "flows_per_second": 2330.580902467774
+        },
+        "end_to_end": {
+          "median_ms": 73.95436899969354,
+          "min_ms": 49.099823052529246,
+          "max_ms": 103.93995599588379,
+          "flows_per_second": 3461.5939999577417
+        }
+      },
+      {
+        "batch_size": 1024,
+        "preprocessing": {
+          "median_ms": 13.008481997530907,
+          "min_ms": 10.011811973527074,
+          "max_ms": 16.174510004930198,
+          "flows_per_second": 78717.87040135519
+        },
+        "scoring": {
+          "median_ms": 76.51039800839499,
+          "min_ms": 63.73132998123765,
+          "max_ms": 107.64565702993423,
+          "flows_per_second": 13383.801766233697
+        },
+        "shap_binary": {
+          "median_ms": 311.91601598402485,
+          "min_ms": 285.1724679931067,
+          "max_ms": 336.8329550139606,
+          "flows_per_second": 3282.9349809739983
+        },
+        "end_to_end": {
+          "median_ms": 101.35706199798733,
+          "min_ms": 77.89250602945685,
+          "max_ms": 133.72322503710166,
+          "flows_per_second": 10102.897418438724
+        }
+      }
+    ]
+  },
+  "tests": {
+    "command": "/home/hajar/Desktop/projet ai/.venv/bin/python -m pytest -q",
+    "status": "passed",
+    "returncode": 0,
+    "passed": 12,
+    "failed": 0,
+    "duration_seconds": 7.8013262579916045,
+    "output_tail": "............                                                             [100%]\n12 passed in 4.20s"
+  },
+  "limitations": [
+    "Décalage de distribution validation → test : le FPR binaire passe de 9,94 % à 25,31 %, au-delà du budget de 10 %.",
+    "Le seuil S6 est figé ; aucun réajustement n'est effectué après observation du test.",
+    "Le typage multi-classe reste fragile, surtout sur les classes rares (DoS, Worms) et les confusions Fuzzers/Exploits.",
+    "Isolation Forest a un FPR élevé et ne type pas les attaques ; il est utilisé comme signal complémentaire.",
+    "Le MLP est compétitif mais inférieur à XGBoost et plus coûteux à entraîner.",
+    "Les latences sont mesurées sur CPU, hors acquisition réseau temps réel et hors SHAP.",
+    "Les contributions SHAP portent sur le modèle brut, pas sur la probabilité calibrée.",
+    "Le projet travaille sur des features tabulaires extraites ; l'ingestion pcap et le déploiement production restent hors scope."
+  ],
+  "recommendations": [
+    "Retenir XGBoost calibré pour la détection et le typage, avec Isolation Forest en signal d'anomalie complémentaire.",
+    "Utiliser le seuil S6 pour la démo et surveiller le FPR réel avant tout passage en production.",
+    "Rappeler que le budget FPR de 10 % est une cible de validation : sur le test il n'est pas tenu.",
+    "Améliorer les classes rares par augmentation de données, pondération ou seuils par classe.",
+    "Prévoir une recalibration périodique et un suivi de dérive de distribution.",
+    "Conserver les explications SHAP pour la revue analyste, avec validation humaine des alertes."
+  ],
+  "sources": {
+    "audit": "reports/audit_report.json",
+    "s3": "reports/baseline_logreg_*.json",
+    "s4": "reports/s4_supervised.json, reports/s4_isolation_forest.json",
+    "s5": "reports/s5_mlp.json",
+    "s6": "reports/s6_calibration_explain.json",
+    "s8": "reports/s8_tests_latency_fpr.json",
+    "demo": "data/demo_unseen_sample_manifest.json"
+  }
+}

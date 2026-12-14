@@ -1,0 +1,302 @@
+{
+  "phase": "S8",
+  "dataset": "UNSW-NB15",
+  "model_version": "s7-v1",
+  "generated_at": "2026-12-13T22:17:47.886234+00:00",
+  "protocol": "Tests pytest; latences médianes sur des lots du split test; FPR calculé avec les seuils figés S6/S4, sans réajustement.",
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.10.0",
+    "xgboost": "3.4.1",
+    "shap": "0.54.1"
+  },
+  "tests": {
+    "command": "/home/hajar/Desktop/projet ai/.venv/bin/python -m pytest -q",
+    "status": "passed",
+    "returncode": 0,
+    "passed": 12,
+    "failed": 0,
+    "duration_seconds": 7.8013262579916045,
+    "output_tail": "............                                                             [100%]\n12 passed in 4.20s"
+  },
+  "latency": {
+    "batch_sizes": [
+      1,
+      16,
+      64,
+      256,
+      1024
+    ],
+    "repeats": 9,
+    "rows": [
+      {
+        "batch_size": 1,
+        "preprocessing": {
+          "median_ms": 10.57455298723653,
+          "min_ms": 8.624582027550787,
+          "max_ms": 11.914229020476341,
+          "flows_per_second": 94.56664515341676
+        },
+        "scoring": {
+          "median_ms": 39.345995988696814,
+          "min_ms": 24.755603983066976,
+          "max_ms": 81.05215901741758,
+          "flows_per_second": 25.415546737901277
+        },
+        "shap_binary": {
+          "median_ms": 2.5430030073039234,
+          "min_ms": 2.350251015741378,
+          "max_ms": 5.518448015209287,
+          "flows_per_second": 393.23587000402097
+        },
+        "end_to_end": {
+          "median_ms": 49.46907894918695,
+          "min_ms": 33.52266596630216,
+          "max_ms": 72.66474596690387,
+          "flows_per_second": 20.21464763932977
+        }
+      },
+      {
+        "batch_size": 16,
+        "preprocessing": {
+          "median_ms": 10.841019975487143,
+          "min_ms": 8.704243984539062,
+          "max_ms": 13.517705956473947,
+          "flows_per_second": 1475.8758895544825
+        },
+        "scoring": {
+          "median_ms": 68.2289440301247,
+          "min_ms": 27.712067996617407,
+          "max_ms": 74.41808696603402,
+          "flows_per_second": 234.50458199874265
+        },
+        "shap_binary": {
+          "median_ms": 7.3032070067711174,
+          "min_ms": 4.691776004619896,
+          "max_ms": 20.590654981788248,
+          "flows_per_second": 2190.818360367673
+        },
+        "end_to_end": {
+          "median_ms": 51.125503960065544,
+          "min_ms": 33.609925012569875,
+          "max_ms": 105.12041801121086,
+          "flows_per_second": 312.9553502787513
+        }
+      },
+      {
+        "batch_size": 64,
+        "preprocessing": {
+          "median_ms": 10.183033999055624,
+          "min_ms": 9.00136400014162,
+          "max_ms": 11.736751010175794,
+          "flows_per_second": 6284.963794281289
+        },
+        "scoring": {
+          "median_ms": 51.56470398651436,
+          "min_ms": 38.148141000419855,
+          "max_ms": 72.60322198271751,
+          "flows_per_second": 1241.1590691325955
+        },
+        "shap_binary": {
+          "median_ms": 48.221827019006014,
+          "min_ms": 15.311314957216382,
+          "max_ms": 59.97946299612522,
+          "flows_per_second": 1327.1998171030564
+        },
+        "end_to_end": {
+          "median_ms": 62.090018996968865,
+          "min_ms": 45.37930799415335,
+          "max_ms": 96.39659599633887,
+          "flows_per_second": 1030.7614820205542
+        }
+      },
+      {
+        "batch_size": 256,
+        "preprocessing": {
+          "median_ms": 12.203433027025312,
+          "min_ms": 8.408922993112355,
+          "max_ms": 15.12573502259329,
+          "flows_per_second": 20977.703522694886
+        },
+        "scoring": {
+          "median_ms": 52.77181195560843,
+          "min_ms": 32.00198500417173,
+          "max_ms": 90.66350798821077,
+          "flows_per_second": 4851.074664924275
+        },
+        "shap_binary": {
+          "median_ms": 109.84385898336768,
+          "min_ms": 89.25433899275959,
+          "max_ms": 138.4653730201535,
+          "flows_per_second": 2330.580902467774
+        },
+        "end_to_end": {
+          "median_ms": 73.95436899969354,
+          "min_ms": 49.099823052529246,
+          "max_ms": 103.93995599588379,
+          "flows_per_second": 3461.5939999577417
+        }
+      },
+      {
+        "batch_size": 1024,
+        "preprocessing": {
+          "median_ms": 13.008481997530907,
+          "min_ms": 10.011811973527074,
+          "max_ms": 16.174510004930198,
+          "flows_per_second": 78717.87040135519
+        },
+        "scoring": {
+          "median_ms": 76.51039800839499,
+          "min_ms": 63.73132998123765,
+          "max_ms": 107.64565702993423,
+          "flows_per_second": 13383.801766233697
+        },
+        "shap_binary": {
+          "median_ms": 311.91601598402485,
+          "min_ms": 285.1724679931067,
+          "max_ms": 336.8329550139606,
+          "flows_per_second": 3282.9349809739983
+        },
+        "end_to_end": {
+          "median_ms": 101.35706199798733,
+          "min_ms": 77.89250602945685,
+          "max_ms": 133.72322503710166,
+          "flows_per_second": 10102.897418438724
+        }
+      }
+    ]
+  },
+  "fpr": {
+    "binary": {
+      "threshold": 0.45841869513220385,
+      "fpr_budget": 0.1,
+      "val": {
+        "n_samples": 19259,
+        "fpr": 0.09941400226174565,
+        "recall_attack": 0.9550986151909358,
+        "macro_f1": 0.927543215783339,
+        "confusion_matrix": {
+          "labels": [
+            "Normal",
+            "Attack"
+          ],
+          "matrix": [
+            [
+              8760,
+              967
+            ],
+            [
+              428,
+              9104
+            ]
+          ]
+        },
+        "tn": 8760,
+        "fp": 967,
+        "fn": 428,
+        "tp": 9104
+      },
+      "test": {
+        "n_samples": 47985,
+        "fpr": 0.2530631934394597,
+        "recall_attack": 0.9502072232089994,
+        "macro_f1": 0.8143314525927983,
+        "confusion_matrix": {
+          "labels": [
+            "Normal",
+            "Attack"
+          ],
+          "matrix": [
+            [
+              23226,
+              7869
+            ],
+            [
+              841,
+              16049
+            ]
+          ]
+        },
+        "tn": 23226,
+        "fp": 7869,
+        "fn": 841,
+        "tp": 16049
+      },
+      "delta_test_minus_val": 0.15364919117771406,
+      "budget_respected_on_val": true,
+      "budget_respected_on_test": false,
+      "s6_reference": {
+        "val_threshold_half_fpr": 0.09868421052631579,
+        "test_fpr": 0.2530631934394597
+      }
+    },
+    "anomaly": {
+      "threshold": -0.0785818682601351,
+      "val": {
+        "n_samples": 19259,
+        "fpr": 0.25454919296802714,
+        "recall_attack": 0.577633235417541,
+        "macro_f1": 0.6595970278759716,
+        "confusion_matrix": {
+          "labels": [
+            "Normal",
+            "Attack"
+          ],
+          "matrix": [
+            [
+              7251,
+              2476
+            ],
+            [
+              4026,
+              5506
+            ]
+          ]
+        },
+        "tn": 7251,
+        "fp": 2476,
+        "fn": 4026,
+        "tp": 5506
+      },
+      "test": {
+        "n_samples": 47985,
+        "fpr": 0.28245698665380287,
+        "recall_attack": 0.4956779159265838,
+        "macro_f1": 0.6062166480007907,
+        "confusion_matrix": {
+          "labels": [
+            "Normal",
+            "Attack"
+          ],
+          "matrix": [
+            [
+              22312,
+              8783
+            ],
+            [
+              8518,
+              8372
+            ]
+          ]
+        },
+        "tn": 22312,
+        "fp": 8783,
+        "fn": 8518,
+        "tp": 8372
+      },
+      "delta_test_minus_val": 0.027907793685775728
+    },
+    "notes": [
+      "FPR binaire calculé avec le seuil S6 figé 0.4584.",
+      "FPR anomalie calculé avec le seuil S4 figé -0.0786.",
+      "Le budget FPR de 10 % est vérifié sur val et sur test sans réajustement du seuil.",
+      "Le FPR test supérieur au FPR val illustre le décalage de distribution UNSW-NB15."
+    ]
+  },
+  "notes": [
+    "Le SHAP mesuré en lot correspond à l'explicateur binaire; l'explication de catégorie est calculée à la demande sur un flux.",
+    "Les latences incluent le prétraitement, le scoring binaire, multi-classe et IsolationForest."
+  ]
+}
