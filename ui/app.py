@@ -25,7 +25,7 @@ from src.inference import (
 )
 
 REPORT_DIR = PROJECT_ROOT / "reports"
-DEMO_PATH = PROJECT_ROOT / "data" / "demo_unseen_sample.parquet"
+SAMPLE_PATH = PROJECT_ROOT / "data" / "sample_flows.parquet"
 SEVERITY_ORDER = ["Critique", "Élevée", "Moyenne", "Faible", "Info"]
 SEVERITY_CLASS = {
     "Critique": "critique",
@@ -218,7 +218,7 @@ def render_empty_state() -> None:
         <div class="xdr-empty">
             <div class="xdr-local-title">Prêt pour une analyse</div>
             <div class="xdr-muted">
-                Choisissez l'échantillon de démonstration ou chargez un CSV /
+                Choisissez l'échantillon d'exemple ou chargez un CSV /
                 Parquet dans la barre latérale, puis lancez le scoring.
             </div>
         </div>
@@ -228,7 +228,7 @@ def render_empty_state() -> None:
     st.write("")
     left, right = st.columns(2)
     with left:
-        st.markdown("#### Démonstration")
+        st.markdown("#### Échantillon d'exemple")
         st.caption(
             "300 flux UNSW-NB15 non vus à l'entraînement, équilibrés sur "
             "les 10 classes, avec étiquettes pour la vue erreurs."
@@ -1156,24 +1156,24 @@ def _render_sidebar(engine: SentinelXDR) -> tuple[bool, object, int, int, str]:
         st.divider()
         source = st.radio(
             "Source de flux",
-            ["Échantillon démo", "Fichier"],
+            ["Échantillon d'exemple", "Fichier"],
             horizontal=True,
         )
         uploaded = None
-        if source == "Échantillon démo":
+        if source == "Échantillon d'exemple":
             st.caption(
                 "300 flux non vus à l'entraînement · 30 par classe · "
                 "seed 42."
             )
             analyze = st.button(
-                "Analyser l'échantillon démo",
+                "Analyser l'échantillon d'exemple",
                 type="primary",
                 width="stretch",
-                disabled=not DEMO_PATH.exists(),
-                key="analyze_demo",
+                disabled=not SAMPLE_PATH.exists(),
+                key="analyze_sample",
             )
-            if not DEMO_PATH.exists():
-                st.caption("Fichier démo absent : data/demo_unseen_sample.parquet.")
+            if not SAMPLE_PATH.exists():
+                st.caption("Échantillon absent : data/sample_flows.parquet.")
         else:
             uploaded = st.file_uploader(
                 "Fichier de flux (CSV ou Parquet)",
@@ -1222,12 +1222,12 @@ def _analyze(
     max_rows: int,
     max_explanations: int,
 ) -> None:
-    if source == "Échantillon démo":
-        if not DEMO_PATH.exists():
-            st.error("Fichier démo absent.")
+    if source == "Échantillon d'exemple":
+        if not SAMPLE_PATH.exists():
+            st.error("Échantillon absent.")
             return
-        data = DEMO_PATH.read_bytes()
-        filename = DEMO_PATH.name
+        data = SAMPLE_PATH.read_bytes()
+        filename = SAMPLE_PATH.name
         signature = (filename, len(data))
     else:
         if uploaded is None:
@@ -1310,10 +1310,10 @@ def main() -> None:
         render_empty_state()
         return
 
-    if source == "Échantillon démo" and DEMO_PATH.exists():
+    if source == "Échantillon d'exemple" and SAMPLE_PATH.exists():
         expected_signature = (
-            DEMO_PATH.name,
-            DEMO_PATH.stat().st_size,
+            SAMPLE_PATH.name,
+            SAMPLE_PATH.stat().st_size,
         )
     elif source == "Fichier" and uploaded is not None:
         expected_signature = (uploaded.name, uploaded.size)

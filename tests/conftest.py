@@ -21,7 +21,7 @@ os.environ.setdefault(
 
 from src.inference import SentinelXDR
 
-DEMO_PATH = PROJECT_ROOT / "data" / "demo_unseen_sample.parquet"
+SAMPLE_PATH = PROJECT_ROOT / "data" / "sample_flows.parquet"
 
 
 @pytest.fixture(scope="session")
@@ -30,14 +30,14 @@ def engine() -> SentinelXDR:
 
 
 @pytest.fixture(scope="session")
-def demo_frame() -> pd.DataFrame:
-    return pd.read_parquet(DEMO_PATH)
+def sample_frame() -> pd.DataFrame:
+    return pd.read_parquet(SAMPLE_PATH)
 
 
 @pytest.fixture(scope="session")
-def demo_result(engine: SentinelXDR, demo_frame: pd.DataFrame) -> dict:
+def sample_result(engine: SentinelXDR, sample_frame: pd.DataFrame) -> dict:
     return engine.predict_dataframe(
-        demo_frame,
+        sample_frame,
         max_rows=20,
         explain=True,
         max_explanations=3,

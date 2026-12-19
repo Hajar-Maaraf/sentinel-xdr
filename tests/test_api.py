@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 from api.main import app
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEMO_PARQUET = PROJECT_ROOT / "data" / "demo_unseen_sample.parquet"
-DEMO_CSV = PROJECT_ROOT / "data" / "demo_unseen_sample.csv"
+SAMPLE_PARQUET = PROJECT_ROOT / "data" / "sample_flows.parquet"
+SAMPLE_CSV = PROJECT_ROOT / "data" / "sample_flows.csv"
 
 
 @pytest.fixture(scope="module")
@@ -32,7 +32,7 @@ def test_health(client: TestClient) -> None:
 
 
 def test_predict_json(client: TestClient) -> None:
-    frame = pd.read_parquet(DEMO_PARQUET).head(20)
+    frame = pd.read_parquet(SAMPLE_PARQUET).head(20)
     payload = {
         "flows": frame.to_dict(orient="records"),
         "limit": 5,
@@ -54,8 +54,8 @@ def test_predict_csv_upload(client: TestClient) -> None:
         "/predict",
         files={
             "file": (
-                "demo.csv",
-                DEMO_CSV.read_bytes(),
+                "sample.csv",
+                SAMPLE_CSV.read_bytes(),
                 "text/csv",
             )
         },
@@ -77,8 +77,8 @@ def test_predict_parquet_upload(client: TestClient) -> None:
         "/predict",
         files={
             "file": (
-                "demo.parquet",
-                DEMO_PARQUET.read_bytes(),
+                "sample.parquet",
+                SAMPLE_PARQUET.read_bytes(),
                 "application/octet-stream",
             )
         },

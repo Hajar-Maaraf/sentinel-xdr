@@ -12,14 +12,14 @@ from api.main import app
 from src.audit import log_event, read_events
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEMO_PARQUET = PROJECT_ROOT / "data" / "demo_unseen_sample.parquet"
+SAMPLE_PARQUET = PROJECT_ROOT / "data" / "sample_flows.parquet"
 
 
 def test_log_event_and_read_events(tmp_path, monkeypatch) -> None:
     log_path = tmp_path / "audit.jsonl"
     monkeypatch.setenv("SENTINEL_AUDIT_LOG", str(log_path))
 
-    log_event("ui_analysis", source="Échantillon démo", input_rows=300)
+    log_event("ui_analysis", source="Échantillon d'exemple", input_rows=300)
     log_event("analyst_decision", alert_id="XDR-000001", decision="confirmee")
 
     lines = log_path.read_text(encoding="utf-8").splitlines()
@@ -41,7 +41,7 @@ def test_api_predict_writes_audit_trail(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("SENTINEL_AUDIT_LOG", str(log_path))
     client = TestClient(app)
 
-    frame = pd.read_parquet(DEMO_PARQUET).head(10)
+    frame = pd.read_parquet(SAMPLE_PARQUET).head(10)
     response = client.post(
         "/predict",
         json={

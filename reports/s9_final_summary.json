@@ -40,17 +40,17 @@
     "split_strategy": "StratifiedGroupKFold sur les features",
     "random_state": 42,
     "leakage_protection": "Doublons supprimés, conflits binaires nettoyés, recouvrement train/test retiré, prétraitement fit sur train uniquement.",
-    "demo": {
-      "path": "data/demo_unseen_sample.parquet",
-      "csv_path": "data/demo_unseen_sample.csv",
+    "sample": {
+      "path": "data/sample_flows.parquet",
+      "csv_path": "data/sample_flows.csv",
       "n_rows": 300,
       "per_class": 30,
       "random_state": 42,
       "sha256_parquet": "a7ef3671741a7f0dd8177f43c6b047bb2b36549c2ff00553a41df9ade7920a48",
-      "note": "Échantillon stratifié dédié à la démonstration; jamais utilisé pour entraîner ou calibrer."
+      "note": "Échantillon stratifié de validation ; jamais utilisé pour entraîner ou calibrer."
     }
   },
-  "generated_at": "2026-12-13T22:30:54.145146+00:00",
+  "generated_at": "2026-12-19T15:41:44.564266+00:00",
   "environment": {
     "python": "3.13.5",
     "platform": "Linux-6.19.10+parrot7-amd64-x86_64-with-glibc2.41"
@@ -1096,8 +1096,8 @@
           "latency": {
             "val": null,
             "test": {
-              "model_only_ms_per_1000_flows": 2.912725309332926,
-              "end_to_end_ms_per_1000_flows": 6.317886527493011,
+              "model_only_ms_per_1000_flows": 2.3406532042376162,
+              "end_to_end_ms_per_1000_flows": 6.047001042046599,
               "measurement": "Médiane de plusieurs passes sur le test complet, CPU, sans SHAP."
             }
           },
@@ -1216,8 +1216,8 @@
           "latency": {
             "val": null,
             "test": {
-              "model_only_ms_per_1000_flows": 28.19123077988966,
-              "end_to_end_ms_per_1000_flows": 28.883807398099364,
+              "model_only_ms_per_1000_flows": 23.30321039907279,
+              "end_to_end_ms_per_1000_flows": 25.37388706882118,
               "measurement": "Médiane de plusieurs passes sur le test complet, CPU, sans SHAP."
             }
           },
@@ -1250,13 +1250,13 @@
         "measurement": "Médiane de plusieurs passes sur le test complet, CPU, sans SHAP.",
         "n_rows": 47985,
         "repeats": 3,
-        "preprocessing_ms_per_1000_flows": 3.441319703093895,
-        "binary_model_only_ms_per_1000_flows": 2.912725309332926,
-        "binary_end_to_end_ms_per_1000_flows": 6.317886527493011,
-        "multiclass_model_only_ms_per_1000_flows": 28.19123077988966,
-        "multiclass_end_to_end_ms_per_1000_flows": 28.883807398099364,
-        "deployed_end_to_end_ms_per_1000_flows": 55.06311361912304,
-        "deployed_end_to_end_flows_per_second": 18160.97808992601
+        "preprocessing_ms_per_1000_flows": 3.4068290091158913,
+        "binary_model_only_ms_per_1000_flows": 2.3406532042376162,
+        "binary_end_to_end_ms_per_1000_flows": 6.047001042046599,
+        "multiclass_model_only_ms_per_1000_flows": 23.30321039907279,
+        "multiclass_end_to_end_ms_per_1000_flows": 25.37388706882118,
+        "deployed_end_to_end_ms_per_1000_flows": 51.85195033858846,
+        "deployed_end_to_end_flows_per_second": 19285.677654747644
       },
       "limitations": [
         "La calibration améliore le rappel mais augmente le FPR.",
@@ -1326,7 +1326,7 @@
         "fpr_metric": "attack",
         "pr_auc": 0.9395178349523476,
         "pr_auc_metric": "attack",
-        "latency_end_to_end_ms_per_1000_flows": 6.317886527493011
+        "latency_end_to_end_ms_per_1000_flows": 6.047001042046599
       }
     ],
     "multiclass": [
@@ -1388,7 +1388,7 @@
         "fpr_metric": "macro",
         "pr_auc": 0.5669390319113589,
         "pr_auc_metric": "macro",
-        "latency_end_to_end_ms_per_1000_flows": 28.883807398099364
+        "latency_end_to_end_ms_per_1000_flows": 25.37388706882118
       }
     ],
     "anomaly": [
@@ -1701,7 +1701,7 @@
   ],
   "recommendations": [
     "Retenir XGBoost calibré pour la détection et le typage, avec Isolation Forest en signal d'anomalie complémentaire.",
-    "Utiliser le seuil S6 pour la démo et surveiller le FPR réel avant tout passage en production.",
+    "Utiliser le seuil S6 en exploitation et surveiller le FPR réel avant tout passage en production.",
     "Rappeler que le budget FPR de 10 % est une cible de validation : sur le test il n'est pas tenu.",
     "Améliorer les classes rares par augmentation de données, pondération ou seuils par classe.",
     "Prévoir une recalibration périodique et un suivi de dérive de distribution.",
@@ -1714,6 +1714,6 @@
     "s5": "reports/s5_mlp.json",
     "s6": "reports/s6_calibration_explain.json",
     "s8": "reports/s8_tests_latency_fpr.json",
-    "demo": "data/demo_unseen_sample_manifest.json"
+    "sample": "data/sample_flows_manifest.json"
   }
 }

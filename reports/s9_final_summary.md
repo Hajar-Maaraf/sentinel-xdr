@@ -1,6 +1,6 @@
 # Sentinel-XDR AI — Synthèse finale S9
 
-Généré le 2026-12-13T22:30:54.145146+00:00.
+Généré le 2026-12-19T15:41:44.564266+00:00.
 
 ## 1. Verdict
 
@@ -30,7 +30,7 @@ non supervisé, mais ne doit pas être utilisé seul comme classifieur.
 | Random Forest | S4 | 0.7925 | 95.7% | 29.2% | 0.9318 | 12.39 |
 | XGBoost brut | S4 | 0.8228 | 94.1% | 23.4% | 0.9395 | 5.83 |
 | MLP PyTorch | S5 | 0.7786 | 93.5% | 30.1% | 0.9078 | 7.83 |
-| XGBoost calibré | S6 | 0.8143 | 95.0% | 25.3% | 0.9395 | 6.32 |
+| XGBoost calibré | S6 | 0.8143 | 95.0% | 25.3% | 0.9395 | 6.05 |
 
 ## 4. Résultats multi-classe sur le test
 
@@ -40,7 +40,7 @@ non supervisé, mais ne doit pas être utilisé seul comme classifieur.
 | Random Forest | S4 | 0.4645 | 61.3% | 3.9% | 0.5270 | 16.58 |
 | XGBoost brut | S4 | 0.5096 | 66.2% | 3.7% | 0.5615 | 28.92 |
 | MLP PyTorch | S5 | 0.3728 | 59.5% | 4.4% | 0.4079 | 8.41 |
-| XGBoost calibré | S6 | 0.5261 | 60.4% | 3.2% | 0.5669 | 28.88 |
+| XGBoost calibré | S6 | 0.5261 | 60.4% | 3.2% | 0.5669 | 25.37 |
 
 Note : le FPR et le PR-AUC multi-classe sont des moyennes macro. Le hasard
 d'un classifieur multi-classe est nettement plus difficile à battre que pour
@@ -122,22 +122,22 @@ pas une décomposition exacte de la probabilité calibrée.
 ## 10. Recommandations
 
 - Retenir XGBoost calibré pour la détection et le typage, avec Isolation Forest en signal d'anomalie complémentaire.
-- Utiliser le seuil S6 pour la démo et surveiller le FPR réel avant tout passage en production.
+- Utiliser le seuil S6 en exploitation et surveiller le FPR réel avant tout passage en production.
 - Rappeler que le budget FPR de 10 % est une cible de validation : sur le test il n'est pas tenu.
 - Améliorer les classes rares par augmentation de données, pondération ou seuils par classe.
 - Prévoir une recalibration périodique et un suivi de dérive de distribution.
 - Conserver les explications SHAP pour la revue analyste, avec validation humaine des alertes.
 
-## 11. Démonstration
+## 11. Utilisation de la console
 
 ```bash
 .venv/bin/streamlit run ui/app.py
 ```
 
-Puis cliquer sur **Analyser l'échantillon démo**.
-La démo contient 300 flux non vus à l'entraînement
-(30 par classe), avec étiquettes pour montrer les
-erreurs par classe. Voir le README pour la démonstration pas-à-pas.
+Puis cliquer sur **Analyser l'échantillon d'exemple**.
+L'échantillon contient 300 flux non utilisés à
+l'entraînement (30 par classe), avec étiquettes
+pour visualiser les erreurs par classe. Voir le README pour le mode d'emploi.
 
 ---
 

@@ -48,14 +48,14 @@ def test_thresholds_are_frozen_from_s6_and_s4(engine: SentinelXDR) -> None:
     assert engine.metadata["thresholds"]["anomaly_score"] == expected_anomaly
 
 
-def test_demo_sample_is_unseen_by_train(engine: SentinelXDR) -> None:
-    demo = pd.read_parquet(
-        PROJECT_ROOT / "data" / "demo_unseen_sample.parquet"
+def test_sample_is_unseen_by_train(engine: SentinelXDR) -> None:
+    sample = pd.read_parquet(
+        PROJECT_ROOT / "data" / "sample_flows.parquet"
     )
     train = pd.read_parquet(PROJECT_ROOT / "data" / "processed" / "train.parquet")
-    demo_hashes = set(
+    sample_hashes = set(
         pd.util.hash_pandas_object(
-            demo[engine.feature_columns].astype(str),
+            sample[engine.feature_columns].astype(str),
             index=False,
         ).tolist()
     )
@@ -65,31 +65,31 @@ def test_demo_sample_is_unseen_by_train(engine: SentinelXDR) -> None:
             index=False,
         ).tolist()
     )
-    assert demo_hashes.isdisjoint(train_hashes)
+    assert sample_hashes.isdisjoint(train_hashes)
 
 
 def test_preprocessing_is_finite_and_reusable(engine: SentinelXDR) -> None:
-    demo = pd.read_parquet(
-        PROJECT_ROOT / "data" / "demo_unseen_sample.parquet"
+    sample = pd.read_parquet(
+        PROJECT_ROOT / "data" / "sample_flows.parquet"
     )
-    transformed, model_input = engine._prepare_input(demo)
-    assert transformed.shape[0] == len(demo)
+    transformed, model_input = engine._prepare_input(sample)
+    assert transformed.shape[0] == len(sample)
     assert transformed.shape[1] == engine.metadata["n_features"]
     dense = transformed.toarray()
     assert np.isfinite(dense).all()
     assert list(model_input.columns) == engine.feature_columns
 
 
-def test_demo_predictions_fpr_and_class_errors(
+def test_sample_predictions_fpr_and_class_errors(
     engine: SentinelXDR,
-    demo_frame: pd.DataFrame,
-    demo_result: dict,
+    sample_frame: pd.DataFrame,
+    sample_result: dict,
 ) -> None:
-    assert demo_result["input_rows"] == 300
-    assert demo_result["total_alerts"] > 0
-    assert demo_result["labels_available"] is True
+    assert sample_result["input_rows"] == 300
+    assert sample_result["total_alerts"] > 0
+    assert sample_result["labels_available"] is True
 
-    evaluation = demo_result["evaluation"]
+    evaluation = sample_result["evaluation"]
     metrics = evaluation["binary_metrics"]
     matrix = metrics["confusion_matrix"]["matrix"]
     tn, fp, fn, tp = matrix[0][0], matrix[0][1], matrix[1][0], matrix[1][1]
@@ -113,11 +113,11 @@ def test_demo_predictions_fpr_and_class_errors(
 
 def test_explanations_are_available_for_alerts(
     engine: SentinelXDR,
-    demo_frame: pd.DataFrame,
-    demo_result: dict,
+    sample_frame: pd.DataFrame,
+    sample_result: dict,
 ) -> None:
-    alert = demo_result["alerts"][0]
-    explanation = engine.explain_flow(demo_frame, alert["row_index"])
+    alert = sample_result["alerts"][0]
+    explanation = engine.explain_flow(sample_frame, alert["row_index"])
     assert explanation["alert_id"] == alert["alert_id"]
     assert explanation["severity"] in {
         "Critique",

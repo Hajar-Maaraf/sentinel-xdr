@@ -18,5 +18,5 @@
   },
   "created_at": "2026-12-13T22:09:58.987554+00:00",
   "sha256_parquet": "a7ef3671741a7f0dd8177f43c6b047bb2b36549c2ff00553a41df9ade7920a48",
-  "note": "Échantillon stratifié dédié à la démonstration; jamais utilisé pour entraîner ou calibrer."
+  "note": "Échantillon stratifié de validation ; jamais utilisé pour entraîner ou calibrer."
 }

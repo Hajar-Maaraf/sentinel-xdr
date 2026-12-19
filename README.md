@@ -30,7 +30,7 @@ console et l'API. Le rapport de synthèse final est dans
 ├── archive.zip                 # archive d'origine
 ├── data/
 │   ├── processed/              # train / val / test prêts pour les modèles
-│   └── demo_unseen_sample.*    # échantillon démo : 300 flux, 30 par classe
+│   └── sample_flows.*          # échantillon d'exemple : 300 flux, 30 par classe
 ├── src/
 │   ├── audit_split.py          # S2 : audit qualité + split stratifié
 │   ├── preprocess.py           # S2 : encodage one-hot + standardisation
@@ -127,11 +127,10 @@ python -m src.audit_split   # audit qualité, nettoyage, split -> data/processed
 python -m src.preprocess    # one-hot + standardisation fit train -> data/processed/ (X préparés)
 ```
 
-L'échantillon de démonstration `data/demo_unseen_sample.{parquet,csv}` (300
-flux, 30 par classe, seed 42) est tiré du test tenu à l'écart de
-l'entraînement ; son empreinte SHA-256 et sa provenance sont dans
-`data/demo_unseen_sample_manifest.json`. Il n'a jamais servi à l'entraînement
-ni à la calibration.
+L'échantillon d'exemple `data/sample_flows.{parquet,csv}` (300 flux, 30 par
+classe, seed 42) est tiré du test tenu à l'écart de l'entraînement ; son
+empreinte SHA-256 et sa provenance sont dans `data/sample_flows_manifest.json`.
+Il n'a jamais servi à l'entraînement ni à la calibration.
 
 ## 4. Choix techniques
 
@@ -148,14 +147,13 @@ ni à la calibration.
 - **Seuil binaire figé à 0,4584**, choisi sur la validation avec un budget de
   10 % de faux positifs, puis conservé tel quel sur le test.
 - **Isolation Forest** : apporte un signal non supervisé complémentaire
-  (11 alertes uniquement anomalies sur la démo), mais n'est pas utilisé comme
+  (11 alertes uniquement anomalies sur l'échantillon d'exemple), mais n'est pas utilisé comme
   classifieur principal (FPR test 28,2 %).
 - **MLP PyTorch** : comparatif académique ; compétitif mais inférieur à
   XGBoost et plus coûteux à entraîner.
 - **SHAP** : explications locales/globales calculées sur le XGBoost brut ;
   les probabilités affichées restent calibrées (limite documentée).
-- **Streamlit + FastAPI** : démonstration locale simple, sans dépendance
-  cloud.
+- **Streamlit + FastAPI** : interface locale simple, sans dépendance cloud.
 
 ## 5. Installation
 
@@ -165,8 +163,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Le dépôt contient déjà `data/processed/`, `artifacts/` et `reports/` : la démo
-fonctionne sans réentraînement. Pour repartir des données brutes, placer
+Le dépôt contient déjà `data/processed/`, `artifacts/` et `reports/` :
+l'inférence fonctionne sans réentraînement. Pour repartir des données brutes, placer
 `UNSW_NB15_training-set.parquet` et `UNSW_NB15_testing-set.parquet` dans
 `archive/` (ou dézipper `archive.zip`).
 
@@ -216,7 +214,7 @@ Toutes les commandes s'exécutent depuis la racine du projet ; les sorties sont
 
 ```bash
 curl -X POST http://127.0.0.1:8000/predict \
-  -F "file=@data/demo_unseen_sample.csv" \
+  -F "file=@data/sample_flows.csv" \
   -F "limit=50" \
   -F "explain=true"
 ```
@@ -242,33 +240,10 @@ et un onglet **Journal d'audit**. Les boutons « Confirmer l'alerte » et
 « Marquer faux positif » enregistrent la décision analyste dans
 `logs/audit.jsonl`.
 
-## 9. Démonstration pour la soutenance (7 min, dont 2–3 min dans la console)
+La source « Échantillon d'exemple » charge 300 flux de référence (30 par
+classe) ; la source « Fichier » accepte un CSV ou Parquet de flux réseau.
 
-1. **Lancer la console** (commande ci-dessus), puis dans la barre latérale
-   garder la source « Échantillon démo » et cliquer sur
-   **« Analyser l'échantillon démo »**.
-2. **Commenter les KPI** : 300 flux non vus, 277 alertes XDR, 266 attaques
-   détectées, 172 anomalies, latence d'analyse (~0,35 s avec SHAP).
-3. **Onglet « Alertes & Explication SHAP »** : sélectionner une alerte,
-   montrer la sévérité, la probabilité calibrée, la famille d'attaque prédite
-   et les features qui poussent le score (SHAP).
-4. **Onglet « Erreurs par Classe »** : illustrer les confusions sur les
-   classes rares (Worms, Analysis) et le FPR.
-5. **Onglet « Comparaison des Modèles S3–S6 »** : résumer LR → RF → XGBoost →
-   MLP, la calibration et l'Isolation Forest, et rappeler que le budget FPR de
-   10 % est tenu en validation mais pas sur le test (seuil non réajusté).
-6. **Onglet « Journal d'audit »** : montrer la trace horodatée de l'analyse,
-   puis confirmer une alerte et montrer la décision `analyst_decision` ajoutée
-   au journal.
-7. **Option API** : ouvrir <http://127.0.0.1:8000/docs> et exécuter
-   `/predict` sur `data/demo_unseen_sample.csv`, puis `/audit`.
-
-L'échantillon démo est stratifié (30 flux par classe, seed 42), n'a jamais
-servi à l'entraînement ni à la calibration, et contient les étiquettes pour
-montrer les erreurs. Son empreinte SHA-256 est tracée dans
-`data/demo_unseen_sample_manifest.json`.
-
-## 10. Résultats clés (test, seuils figés)
+## 9. Résultats clés (test, seuils figés)
 
 | Modèle | Cible | Macro-F1 | Recall | FPR | PR-AUC |
 | --- | --- | --- | --- | --- | --- |
@@ -284,7 +259,7 @@ Latence du pipeline déployé (CPU, sans SHAP) : ~55 ms pour 1 000 flux ;
 ~10 100 flux/s par lots de 1 024 dans le benchmark S8. Détail complet :
 `reports/s9_final_summary.md`.
 
-## 11. Limites assumées
+## 10. Limites assumées
 
 - **Dérive validation → test** : le FPR binaire passe de 9,9 % à 25,3 % ; le
   seuil est figé et n'est pas réajusté après observation du test.
@@ -297,13 +272,13 @@ Latence du pipeline déployé (CPU, sans SHAP) : ~55 ms pour 1 000 flux ;
   déploiement production (scalabilité, monitoring, drift) sont hors scope.
 - Latences mesurées sur CPU local, hors acquisition réseau temps réel.
 
-## 12. Livrables et traçabilité
+## 11. Livrables et traçabilité
 
 - **Synthèse comparative finale** : [`reports/s9_final_summary.md`](reports/s9_final_summary.md)
 - **Journal d'audit** : `logs/audit.jsonl`, exposé par `GET /audit` et l'onglet
   « Journal d'audit » de la console.
-- **Fichier de démonstration non vu à l'entraînement** :
-  `data/demo_unseen_sample.csv` / `.parquet` (manifeste SHA-256 associé).
+- **Échantillon d'exemple** : `data/sample_flows.csv` / `.parquet`
+  (300 flux, manifeste SHA-256 associé).
 - **Tests** : `.venv/bin/python -m pytest -q` (14 tests : inférence, API, audit).
 - **Données** : source, licence, schéma, partition et scripts de préparation
   détaillés en section 3.

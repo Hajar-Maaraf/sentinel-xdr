@@ -1,4 +1,4 @@
-"""S9 : synthèse comparative finale pour la soutenance Sentinel-XDR AI."""
+"""S9 : synthèse comparative finale Sentinel-XDR AI."""
 
 from __future__ import annotations
 
@@ -499,7 +499,7 @@ def comparison_rows(methods: list[dict], target: str) -> list[dict]:
 def build_dataset_summary() -> dict:
     audit = load_report("audit_report.json")
     manifest = json.loads(
-        (PROJECT_ROOT / "data" / "demo_unseen_sample_manifest.json").read_text(
+        (PROJECT_ROOT / "data" / "sample_flows_manifest.json").read_text(
             encoding="utf-8"
         )
     )
@@ -523,9 +523,9 @@ def build_dataset_summary() -> dict:
             "Doublons supprimés, conflits binaires nettoyés, recouvrement "
             "train/test retiré, prétraitement fit sur train uniquement."
         ),
-        "demo": {
-            "path": "data/demo_unseen_sample.parquet",
-            "csv_path": "data/demo_unseen_sample.csv",
+        "sample": {
+            "path": "data/sample_flows.parquet",
+            "csv_path": "data/sample_flows.csv",
             "n_rows": int(manifest["n_rows"]),
             "per_class": int(manifest["per_class_target"]),
             "random_state": int(manifest["random_state"]),
@@ -838,16 +838,16 @@ pas une décomposition exacte de la probabilité calibrée.
 
 {recommendation_lines}
 
-## 11. Démonstration
+## 11. Utilisation de la console
 
 ```bash
 .venv/bin/streamlit run ui/app.py
 ```
 
-Puis cliquer sur **Analyser l'échantillon démo**.
-La démo contient {dataset['demo']['n_rows']} flux non vus à l'entraînement
-({dataset['demo']['per_class']} par classe), avec étiquettes pour montrer les
-erreurs par classe. Voir le README pour la démonstration pas-à-pas.
+Puis cliquer sur **Analyser l'échantillon d'exemple**.
+L'échantillon contient {dataset['sample']['n_rows']} flux non utilisés à
+l'entraînement ({dataset['sample']['per_class']} par classe), avec étiquettes
+pour visualiser les erreurs par classe. Voir le README pour le mode d'emploi.
 
 ---
 
@@ -948,7 +948,7 @@ def run(latency_repeats: int = 3) -> dict:
         "recommendations": [
             "Retenir XGBoost calibré pour la détection et le typage, avec "
             "Isolation Forest en signal d'anomalie complémentaire.",
-            "Utiliser le seuil S6 pour la démo et surveiller le FPR réel "
+            "Utiliser le seuil S6 en exploitation et surveiller le FPR réel "
             "avant tout passage en production.",
             "Rappeler que le budget FPR de 10 % est une cible de validation : "
             "sur le test il n'est pas tenu.",
@@ -966,7 +966,7 @@ def run(latency_repeats: int = 3) -> dict:
             "s5": "reports/s5_mlp.json",
             "s6": "reports/s6_calibration_explain.json",
             "s8": "reports/s8_tests_latency_fpr.json",
-            "demo": "data/demo_unseen_sample_manifest.json",
+            "sample": "data/sample_flows_manifest.json",
         },
     }
 
