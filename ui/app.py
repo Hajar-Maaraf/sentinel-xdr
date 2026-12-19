@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.audit import audit_log_path, log_event, read_events
 from src.inference import (
     ARTIFACT_DIR,
     DEFAULT_MAX_EXPLANATIONS,
@@ -547,6 +548,38 @@ def render_explanation(
                 ]
             )
             st.dataframe(flow, hide_index=True, width="stretch")
+        st.caption(
+            "Les décisions analyste sont tracées dans logs/audit.jsonl."
+        )
+        confirm_column, false_positive_column = st.columns(2)
+        with confirm_column:
+            confirm = st.button(
+                "Confirmer l'alerte",
+                key=f"confirm-{alert_id}",
+                width="stretch",
+            )
+        with false_positive_column:
+            false_positive = st.button(
+                "Marquer faux positif",
+                key=f"false-positive-{alert_id}",
+                width="stretch",
+            )
+        if confirm or false_positive:
+            decision_label = "confirmee" if confirm else "faux_positif"
+            log_event(
+                "analyst_decision",
+                alert_id=alert_id,
+                row_index=int(row_index),
+                decision=decision_label,
+                predicted_class=explanation["predicted_class"],
+                attack_category=explanation["attack_category"],
+                severity=explanation["severity"],
+                attack_probability=explanation["attack_probability"],
+            )
+            st.success(
+                "Décision enregistrée dans le journal d'audit : "
+                f"{decision_label}."
+            )
     with right:
         _render_factor_chart(
             explanation.get("binary_top_factors", []),
@@ -1065,6 +1098,56 @@ def render_comparison() -> None:
     render_fpr_and_latency()
 
 
+def render_audit() -> None:
+    st.markdown(
+        '<div class="xdr-section">Journal d\'audit</div>',
+        unsafe_allow_html=True,
+    )
+    path = audit_log_path()
+    st.caption(
+        f"Fichier : {path} · analyses, prédictions API et décisions "
+        "analyste horodatées en UTC."
+    )
+    events = read_events(limit=200)
+    if not events:
+        st.info("Aucun événement enregistré pour l'instant.")
+        return
+
+    frame = pd.DataFrame(events)
+    preferred = [
+        "timestamp",
+        "event",
+        "source",
+        "filename",
+        "input_rows",
+        "total_alerts",
+        "n_attacks",
+        "n_anomalies",
+        "labels_available",
+        "alert_id",
+        "decision",
+        "attack_category",
+        "severity",
+        "attack_probability",
+        "method",
+        "path",
+        "status_code",
+        "duration_ms",
+        "elapsed_seconds",
+        "detail",
+    ]
+    ordered = [column for column in preferred if column in frame.columns]
+    ordered += [column for column in frame.columns if column not in ordered]
+    st.dataframe(frame[ordered], hide_index=True, width="stretch")
+    st.download_button(
+        "Télécharger le journal (JSONL)",
+        data=path.read_bytes(),
+        file_name="sentinel_xdr_audit.jsonl",
+        mime="application/x-ndjson",
+        width="stretch",
+    )
+
+
 def _render_sidebar(engine: SentinelXDR) -> tuple[bool, object, int, int, str]:
     info = engine.model_info()
     with st.sidebar:
@@ -1173,6 +1256,19 @@ def _analyze(
             "elapsed_seconds": elapsed,
             "explain": max_explanations > 0,
         }
+        log_event(
+            "ui_analysis",
+            source=source,
+            filename=filename,
+            input_rows=result["input_rows"],
+            total_alerts=result["total_alerts"],
+            n_attacks=result["summary"]["n_attacks"],
+            n_anomalies=result["summary"]["n_anomalies"],
+            labels_available=result["labels_available"],
+            elapsed_seconds=round(elapsed, 4),
+            model_version=result["model_version"],
+            explain=max_explanations > 0,
+        )
     except Exception as error:
         st.error(f"Analyse impossible : {error}")
 
@@ -1248,11 +1344,12 @@ def main() -> None:
     render_kpis(result, analysis["elapsed_seconds"], analysis["explain"])
     st.divider()
 
-    alerts_tab, errors_tab, comparison_tab = st.tabs(
+    alerts_tab, errors_tab, comparison_tab, audit_tab = st.tabs(
         [
             "Alertes & Explication SHAP",
             "Erreurs par Classe",
             "Comparaison des Modèles S3–S6",
+            "Journal d'audit",
         ]
     )
     with alerts_tab:
@@ -1261,6 +1358,8 @@ def main() -> None:
         render_errors(result)
     with comparison_tab:
         render_comparison()
+    with audit_tab:
+        render_audit()
 
 
 if __name__ == "__main__":

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import time
+
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
+from src.audit import audit_log_path, log_event, read_events
 from src.inference import (
     ARTIFACT_DIR,
     DEFAULT_MAX_EXPLANATIONS,
@@ -33,6 +36,32 @@ app.add_middleware(
 )
 
 _engine: SentinelXDR | None = None
+
+
+@app.middleware("http")
+async def audit_requests(request: Request, call_next):
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        log_event(
+            "api_request",
+            method=request.method,
+            path=request.url.path,
+            status_code=500,
+            duration_ms=round((time.perf_counter() - start) * 1000, 2),
+            client=request.client.host if request.client else None,
+        )
+        raise
+    log_event(
+        "api_request",
+        method=request.method,
+        path=request.url.path,
+        status_code=response.status_code,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        client=request.client.host if request.client else None,
+    )
+    return response
 
 
 def get_engine() -> SentinelXDR:
@@ -65,6 +94,7 @@ def root() -> dict:
         "docs": "/docs",
         "health": "/health",
         "predict": "/predict",
+        "audit": "/audit",
     }
 
 
@@ -104,6 +134,18 @@ def health() -> JSONResponse:
     )
 
 
+@app.get("/audit")
+def audit(limit: int = 50, event: str | None = None) -> dict:
+    """Retourne les derniers événements du journal d'audit."""
+    limit = max(1, min(500, int(limit)))
+    events = read_events(limit=limit, event=event)
+    return {
+        "log_path": str(audit_log_path()),
+        "count": len(events),
+        "events": events,
+    }
+
+
 @app.post("/predict")
 async def predict(request: Request) -> JSONResponse:
     try:
@@ -115,6 +157,7 @@ async def predict(request: Request) -> JSONResponse:
     limit = DEFAULT_MAX_ROWS
     explain = True
     max_explanations = DEFAULT_MAX_EXPLANATIONS
+    source_name = "json"
 
     if "multipart/form-data" in content_type:
         form = await request.form()
@@ -125,6 +168,7 @@ async def predict(request: Request) -> JSONResponse:
                 detail="Champ 'file' requis au format CSV ou Parquet",
             )
         raw = await upload.read()
+        source_name = upload.filename or "upload"
         try:
             frame = engine.read_dataframe(raw, upload.filename)
         except Exception as error:
@@ -202,6 +246,7 @@ async def predict(request: Request) -> JSONResponse:
             ),
         )
 
+    start = time.perf_counter()
     try:
         result = engine.predict_dataframe(
             frame,
@@ -210,6 +255,29 @@ async def predict(request: Request) -> JSONResponse:
             max_explanations=max_explanations,
         )
     except ValueError as error:
+        log_event(
+            "prediction_error",
+            source=source_name,
+            detail=str(error),
+        )
         raise HTTPException(status_code=400, detail=str(error)) from error
+    duration_ms = round((time.perf_counter() - start) * 1000, 2)
+
+    log_event(
+        "prediction",
+        source=source_name,
+        model_version=result["model_version"],
+        input_rows=result["input_rows"],
+        total_alerts=result["total_alerts"],
+        returned_alerts=result["returned_alerts"],
+        n_attacks=result["summary"]["n_attacks"],
+        n_anomalies=result["summary"]["n_anomalies"],
+        labels_available=result["labels_available"],
+        thresholds=result["thresholds"],
+        explain=explain,
+        max_explanations=max_explanations,
+        limit=limit,
+        duration_ms=duration_ms,
+    )
 
     return JSONResponse(content=result)
