@@ -649,6 +649,10 @@ class SentinelXDR:
             normal_probability,
         )
 
+        anomaly_only = anomaly_flags & ~is_attack
+        categories[anomaly_only] = "Anomalie non typée"
+        category_probabilities[anomaly_only] = np.nan
+
         return {
             "binary_probabilities": binary_probabilities,
             "binary_predictions": binary_predictions,
@@ -663,7 +667,7 @@ class SentinelXDR:
             "best_attack_index": best_attack_index,
         }
 
-    def _alerts_frame(self, arrays: dict) -> pd.DataFrame:
+    def _decisions_frame(self, arrays: dict) -> pd.DataFrame:
         n_rows = len(arrays["binary_probabilities"])
         frame = pd.DataFrame(
             {
@@ -689,6 +693,10 @@ class SentinelXDR:
                 ],
             }
         )
+        return frame
+
+    @staticmethod
+    def _sorted_alerts(frame):
         return frame.loc[frame["is_alert"]].sort_values(
             ["severity_rank", "attack_probability", "anomaly_score"],
             ascending=False,
@@ -742,6 +750,8 @@ class SentinelXDR:
         if "label" in frame.columns:
             raw_labels = frame["label"]
             if pd.api.types.is_numeric_dtype(raw_labels):
+                if not raw_labels.isin([0, 1]).all():
+                    raise ValueError("Les étiquettes doivent être binaires")
                 y_true_binary = raw_labels.astype(int).to_numpy()
             else:
                 normalized = (
@@ -782,7 +792,19 @@ class SentinelXDR:
             "Attack"
         ]["recall"]
 
+        alerts = arrays["is_alert"]
+        positive = y_true_binary == 1
+        tp = int((alerts & positive).sum())
+        fp = int((alerts & ~positive).sum())
+        negatives = int((~positive).sum())
+        positives = int(positive.sum())
         evaluation = {
+            "alert_metrics": {
+                "tp": tp, "fp": fp, "tn": negatives - fp, "fn": positives - tp,
+                "precision": tp / (tp + fp) if tp + fp else None,
+                "recall_attack": tp / positives if positives else None,
+                "fpr_attack": fp / negatives if negatives else None,
+            },
             "binary_metrics": binary_metrics,
             "typing_metrics": None,
             "per_class_typing": [],
@@ -970,10 +992,14 @@ class SentinelXDR:
         max_rows: int | None = DEFAULT_MAX_ROWS,
         explain: bool = True,
         max_explanations: int = DEFAULT_MAX_EXPLANATIONS,
+        *,
+        audit_input: tuple[str, bytes] | None = None,
     ) -> dict:
+        start = time.perf_counter()
         transformed, _ = self._prepare_input(frame)
         arrays = self._score(transformed)
-        alerts = self._alerts_frame(arrays)
+        decisions = self._decisions_frame(arrays)
+        alerts = self._sorted_alerts(decisions)
         total_alerts = int(len(alerts))
         if max_rows is not None:
             alerts_view = alerts.head(max(0, int(max_rows))).copy()
@@ -1021,7 +1047,13 @@ class SentinelXDR:
                 "affichées sont calibrées."
             ),
         }
-        return _json_safe(result)
+        result = _json_safe(result)
+        if audit_input is not None:
+            from src.decisions import record
+            result["analysis_id"] = record(
+                *audit_input, result, decisions, time.perf_counter() - start
+            )
+        return result
 
     def explain_flow(self, frame: pd.DataFrame, row_index: int) -> dict:
         if row_index < 0 or row_index >= len(frame):

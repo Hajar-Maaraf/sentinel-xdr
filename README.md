@@ -6,6 +6,8 @@ la chaîne : audit des données, prétraitement, modèles supervisés et non
 supervisé, calibration, explicabilité SHAP, tests, benchmark et déploiement
 local.
 
+[Rapport du binôme](output/pdf/Sentinel-XDR-Rapport.pdf) · [Démonstration de 7 minutes et questions](SOUTENANCE.md) · [Installation](#5-installation)
+
 ## 1. Objectif
 
 À partir de features tabulaires de flux réseau (34 colonnes), le système :
@@ -15,7 +17,7 @@ local.
    calibré) ;
 3. **signale** les comportements atypiques via Isolation Forest, utilisé comme
    signal complémentaire non supervisé ;
-4. **explique** chaque alerte avec les contributions SHAP des features ;
+4. **explique** les scores bruts de XGBoost avec SHAP ;
 5. expose le tout via une **API** et une **console analyste**.
 
 Le modèle retenu est **XGBoost calibré + Isolation Forest**, servi dans la
@@ -39,6 +41,8 @@ console et l'API. Le rapport de synthèse final est dans
 │   ├── train_mlp.py            # S5 : MLP PyTorch
 │   ├── explain_calibrate.py    # S6 : calibration, seuil FPR, SHAP, erreurs
 │   ├── inference.py            # S7 : artefacts + moteur SentinelXDR
+│   ├── decisions.py            # décisions par flux dans SQLite
+│   ├── evaluate_alerts.py      # comparaison binaire et alertes combinées
 │   ├── audit.py                # S8 : journal d'audit JSONL
 │   ├── s8_benchmark.py         # S8 : tests automatisés + latence + FPR
 │   └── build_final_summary.py  # S9 : synthèse comparative finale
@@ -60,8 +64,8 @@ console et l'API. Le rapport de synthèse final est dans
   Security), créé par Nour Moustafa et Jill Slay (2015).
 - **Source officielle** : <https://research.unsw.edu.au/projects/unsw-nb15-dataset>
 - **Fichiers utilisés** : `archive/UNSW_NB15_training-set.parquet` (175 341
-  flux) et `archive/UNSW_NB15_testing-set.parquet` (82 332 flux), conversion
-  Parquet des CSV officiels du split train/test (également dans `archive.zip`).
+  flux) et `archive/UNSW_NB15_testing-set.parquet` (82 332 flux), version
+  Parquet à 34 variables, sans script de conversion initiale des CSV (également dans `archive.zip`).
 - **Licence / conditions** : usage libre pour la recherche académique accordé
   en perpétuité ; usage commercial interdit sans accord des auteurs ; citation
   des auteurs obligatoire. Projet strictement académique de laboratoire, sans
@@ -70,6 +74,9 @@ console et l'API. Le rapport de synthèse final est dans
   for network intrusion detection systems (UNSW-NB15 network data set) »,
   *Military Communications and Information Systems Conference (MilCIS)*, IEEE,
   2015.
+- N. Moustafa et J. Slay (2016), *The evaluation of Network Anomaly Detection
+  Systems: Statistical analysis of the UNSW-NB15 dataset and the comparison
+  with the KDD99 dataset*, Information Security Journal.
 
 ### 3.2 Schéma des données
 
@@ -158,10 +165,20 @@ Il n'a jamais servi à l'entraînement ni à la calibration.
 ## 5. Installation
 
 ```bash
-python -m venv .venv
+# Démonstration sur Linux x86-64 avec Python 3.12
+python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements-demo.txt
+python -m pytest -q
+python -m streamlit run ui/app.py --server.address 127.0.0.1
 ```
+
+Si vous utilisez uv, les commandes équivalentes sont
+`uv venv --python 3.12 .venv` et `uv pip install -r requirements-demo.txt`.
+Lancer ensuite les commandes de test et de démarrage avec `.venv/bin/python`.
+Le profil de démonstration utilise XGBoost CPU et ne nécessite pas PyTorch.
+Pour réentraîner tous les modèles (section 6), installer `requirements.txt`
+dans un environnement séparé.
 
 Le dépôt contient déjà `data/processed/`, `artifacts/` et `reports/` :
 l'inférence fonctionne sans réentraînement. Pour repartir des données brutes, placer
@@ -219,7 +236,7 @@ curl -X POST http://127.0.0.1:8000/predict \
   -F "explain=true"
 ```
 
-Le champ `file` accepte CSV ou Parquet ; `limit` borne le nombre de flux et
+Le champ `file` accepte CSV ou Parquet ; `limit` borne le nombre d’alertes renvoyées et
 `explain` active les explications SHAP (`max_explanations` pour les borner).
 
 Chaque requête et chaque prédiction sont tracées dans `logs/audit.jsonl`
@@ -243,6 +260,19 @@ et un onglet **Journal d'audit**. Les boutons « Confirmer l'alerte » et
 La source « Échantillon d'exemple » charge 300 flux de référence (30 par
 classe) ; la source « Fichier » accepte un CSV ou Parquet de flux réseau.
 
+### Décisions par flux et revue humaine
+
+Streamlit et POST /predict partagent `var/audit.sqlite3` (variable
+`SENTINEL_AUDIT_DB` pour changer le chemin). Chaque analyse réussie conserve
+l’heure UTC, la source, l’empreinte du fichier ou du corps JSON, les seuils,
+la version, les volumes et le temps de traitement hors écriture. Le même identifiant relie les prédictions, les analyses et les avis humains dans le fichier JSONL. L’API renvoie
+`analysis_id`. Chaque ligne conserve sa décision et ses scores, sans le flux
+brut. Une anomalie seule a une probabilité de catégorie nulle au sens JSON
+(`null`). En cas d’échec d’écriture SQLite, l’API renvoie 503. Les 50 derniers lots
+sont consultables dans la console, y compris avant toute analyse. La base ne
+se purge pas automatiquement. Réserver la console aux utilisateurs locaux
+autorisés, car ils partagent l’historique.
+
 ## 9. Résultats clés (test, seuils figés)
 
 | Modèle | Cible | Macro-F1 | Recall | FPR | PR-AUC |
@@ -255,7 +285,19 @@ classe) ; la source « Fichier » accepte un CSV ou Parquet de flux réseau.
 | XGBoost calibré | attack_cat | 0,526 | 60,4 % (macro) | 3,2 % (macro) | 0,567 |
 | Isolation Forest | anomalie | 0,606 | 49,6 % | 28,2 % | 0,465 |
 
-Latence du pipeline déployé (CPU, sans SHAP) : ~55 ms pour 1 000 flux ;
+### Décisions combinées sur les 47 985 flux de test
+
+| Règle | Vrais positifs | Faux positifs | Rappel | Précision | FPR |
+|---|---:|---:|---:|---:|---:|
+| Binaire calibré | 16 049 | 7 869 | 95,02 % | 67,10 % | 25,31 % |
+| Binaire ou anomalie | 16 229 | 13 764 | 96,09 % | 54,11 % | 44,26 % |
+
+Les 6 075 anomalies seules ajoutent 180 attaques et 5 895 faux positifs.
+Lancer `.venv/bin/python -m src.evaluate_alerts` pour reproduire le
+[bilan](reports/alert_metrics.json) sans ajuster les seuils. Le budget de
+10 % s’applique au détecteur binaire sur la validation.
+
+Latence historique S8 (CPU, hors SHAP et journal) de 101,36 ms par lot de 1 024 flux, soit
 ~10 100 flux/s par lots de 1 024 dans le benchmark S8. Détail complet :
 `reports/s9_final_summary.md`.
 
@@ -279,6 +321,6 @@ Latence du pipeline déployé (CPU, sans SHAP) : ~55 ms pour 1 000 flux ;
   « Journal d'audit » de la console.
 - **Échantillon d'exemple** : `data/sample_flows.csv` / `.parquet`
   (300 flux, manifeste SHA-256 associé).
-- **Tests** : `.venv/bin/python -m pytest -q` (14 tests : inférence, API, audit).
+- **Tests** : `.venv/bin/python -m pytest -q` (18 tests : inférence, API, audit et parcours Streamlit).
 - **Données** : source, licence, schéma, partition et scripts de préparation
   détaillés en section 3.

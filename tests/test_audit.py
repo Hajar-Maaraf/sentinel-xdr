@@ -58,6 +58,7 @@ def test_api_predict_writes_audit_trail(tmp_path, monkeypatch) -> None:
     payload = audit_response.json()
     assert payload["count"] >= 1
     prediction = payload["events"][-1]
+    assert prediction["analysis_id"] == response.json()["analysis_id"]
     assert prediction["event"] == "prediction"
     assert prediction["source"] == "json"
     assert prediction["input_rows"] == 10

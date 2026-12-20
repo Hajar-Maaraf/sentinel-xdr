@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 import time
 
 import pandas as pd
@@ -191,6 +192,7 @@ async def predict(request: Request) -> JSONResponse:
         )
     elif "application/json" in content_type:
         try:
+            raw = await request.body()
             payload = await request.json()
         except Exception as error:
             raise HTTPException(
@@ -253,7 +255,10 @@ async def predict(request: Request) -> JSONResponse:
             max_rows=limit,
             explain=explain,
             max_explanations=max_explanations,
+            audit_input=("API", raw),
         )
+    except (OSError, sqlite3.Error) as error:
+        raise HTTPException(status_code=503, detail="Journal indisponible") from error
     except ValueError as error:
         log_event(
             "prediction_error",
@@ -265,6 +270,7 @@ async def predict(request: Request) -> JSONResponse:
 
     log_event(
         "prediction",
+        analysis_id=result["analysis_id"],
         source=source_name,
         model_version=result["model_version"],
         input_rows=result["input_rows"],

@@ -55,7 +55,7 @@
     "python": "3.13.5",
     "platform": "Linux-6.19.10+parrot7-amd64-x86_64-with-glibc2.41"
   },
-  "protocol": "Split officiel UNSW-NB15 ; validation interne stratifiée ; prétraitement fit sur train ; seuils figés après validation ; test évalué une seule fois. S6 utilise une moitié de validation pour la calibration et le seuil, puis le test complet.",
+  "protocol": "Split officiel UNSW-NB15 ; validation interne stratifiée ; prétraitement fit sur train ; seuils figés après validation ; test évalué. S6 utilise une moitié de validation pour la calibration et le seuil, puis le test complet.",
   "metric_definitions": {
     "macro_f1": "Moyenne non pondérée des F1 par classe.",
     "recall": "Recall de la classe Attack pour le binaire/l'anomalie ; moyenne macro pour attack_cat.",

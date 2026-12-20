@@ -18,7 +18,7 @@ non supervisé, mais ne doit pas être utilisé seul comme classifieur.
 - 34 features brutes, 186
   features après encodage one-hot et standardisation.
 - Prétraitement fit sur train uniquement ; val pour sélection/calibration ;
-  test évalué une seule fois avec seuils figés.
+  test évalué avec seuils figés.
 - Doublons supprimés, conflits binaires nettoyés, recouvrement train/test retiré, prétraitement fit sur train uniquement.
 - Cibles : `label` (Normal/Attack) et `attack_cat` (10 classes).
 

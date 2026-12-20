@@ -778,7 +778,7 @@ non supervisé, mais ne doit pas être utilisé seul comme classifieur.
 - {dataset['input_features']} features brutes, {dataset['encoded_features']}
   features après encodage one-hot et standardisation.
 - Prétraitement fit sur train uniquement ; val pour sélection/calibration ;
-  test évalué une seule fois avec seuils figés.
+  test évalué avec seuils figés.
 - {dataset['leakage_protection']}
 - Cibles : `label` (Normal/Attack) et `attack_cat` (10 classes).
 
@@ -896,7 +896,7 @@ def run(latency_repeats: int = 3) -> dict:
         "protocol": (
             "Split officiel UNSW-NB15 ; validation interne stratifiée ; "
             "prétraitement fit sur train ; seuils figés après validation ; "
-            "test évalué une seule fois. S6 utilise une moitié de validation "
+            "test évalué. S6 utilise une moitié de validation "
             "pour la calibration et le seuil, puis le test complet."
         ),
         "metric_definitions": {

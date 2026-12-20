@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src import decisions
 from src.audit import audit_log_path, log_event, read_events
 from src.inference import (
     ARTIFACT_DIR,
@@ -448,6 +449,7 @@ def render_alerts(engine: SentinelXDR, frame: pd.DataFrame, result: dict) -> Non
         frame,
         int(selected["row_index"]),
         str(selected["alert_id"]),
+        result["analysis_id"],
     )
 
 
@@ -496,6 +498,7 @@ def render_explanation(
     frame: pd.DataFrame,
     row_index: int,
     alert_id: str,
+    analysis_id: str,
 ) -> None:
     with st.spinner("Calcul des contributions SHAP..."):
         explanation = engine.explain_flow(frame, row_index)
@@ -568,6 +571,7 @@ def render_explanation(
             decision_label = "confirmee" if confirm else "faux_positif"
             log_event(
                 "analyst_decision",
+                analysis_id=analysis_id,
                 alert_id=alert_id,
                 row_index=int(row_index),
                 decision=decision_label,
@@ -585,6 +589,10 @@ def render_explanation(
             explanation.get("binary_top_factors", []),
             "Détection binaire : facteurs SHAP",
         )
+        if explanation["category_probability"] is None:
+            st.info("Seul Isolation Forest a déclenché cette alerte. SHAP explique "
+                    "le score binaire de XGBoost, pas la décision d’Isolation Forest.")
+            return
         _render_factor_chart(
             explanation.get("category_top_factors", []),
             f"Typage « {explanation['attack_category']} » : facteurs SHAP",
@@ -1098,7 +1106,21 @@ def render_comparison() -> None:
     render_fpr_and_latency()
 
 
+def render_decisions() -> None:
+    st.subheader("Décisions par flux")
+    st.caption("50 dernières analyses locales. Les lignes commencent à zéro.")
+    history = decisions.recent()
+    st.dataframe(history, hide_index=True, width="stretch")
+    if not history.empty:
+        selected = st.selectbox("Identifiant de l’analyse", history["id"].tolist())
+        records = decisions.details(selected)
+        st.dataframe(records, hide_index=True, width="stretch")
+        st.download_button("Exporter les décisions", records.to_csv(index=False),
+                           f"decisions_{selected}.csv", "text/csv")
+
+
 def render_audit() -> None:
+    render_decisions()
     st.markdown(
         '<div class="xdr-section">Journal d\'audit</div>',
         unsafe_allow_html=True,
@@ -1117,6 +1139,7 @@ def render_audit() -> None:
     preferred = [
         "timestamp",
         "event",
+        "analysis_id",
         "source",
         "filename",
         "input_rows",
@@ -1246,6 +1269,7 @@ def _analyze(
                 max_rows=max_rows,
                 explain=max_explanations > 0,
                 max_explanations=max_explanations,
+                audit_input=("Streamlit", data),
             )
         elapsed = time.perf_counter() - start
         st.session_state["analysis"] = {
@@ -1258,6 +1282,7 @@ def _analyze(
         }
         log_event(
             "ui_analysis",
+            analysis_id=result["analysis_id"],
             source=source,
             filename=filename,
             input_rows=result["input_rows"],
@@ -1308,6 +1333,8 @@ def main() -> None:
     analysis = st.session_state.get("analysis")
     if analysis is None:
         render_empty_state()
+        with st.expander("Journal d’audit"):
+            render_audit()
         return
 
     if source == "Échantillon d'exemple" and SAMPLE_PATH.exists():
@@ -1344,6 +1371,15 @@ def main() -> None:
     render_kpis(result, analysis["elapsed_seconds"], analysis["explain"])
     st.divider()
 
+    st.caption(f"Identifiant de l’analyse {result['analysis_id']}")
+    if result["evaluation"]:
+        metrics = result["evaluation"]["alert_metrics"]
+        st.info(
+            f"Alertes combinées (binaire ou anomalie) · {metrics['fp']} faux positifs · "
+            f"FPR {_format_rate(metrics['fpr_attack'])} · "
+            f"Rappel {_format_rate(metrics['recall_attack'])} · "
+            f"Précision {_format_rate(metrics['precision'])}"
+        )
     alerts_tab, errors_tab, comparison_tab, audit_tab = st.tabs(
         [
             "Alertes & Explication SHAP",

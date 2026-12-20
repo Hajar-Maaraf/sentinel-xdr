@@ -1,0 +1,15 @@
+fastapi==0.168.3
+httpx2==2.18.1
+joblib==1.6.0
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+pytest==9.2.0
+python-multipart==0.0.37
+scikit-learn==1.10.0
+scipy==1.18.1
+shap==0.54.1
+streamlit==1.68.0
+uvicorn==0.58.0
+xgboost-cpu==3.4.1

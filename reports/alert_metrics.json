@@ -1,0 +1,125 @@
+{
+  "model_version": "s7-v1",
+  "val": {
+    "summary": {
+      "n_flows": 19259,
+      "n_alerts": 12344,
+      "n_attacks": 10071,
+      "n_anomalies": 7982,
+      "n_anomaly_only": 2273,
+      "attack_rate": 0.5229243470585181,
+      "alert_rate": 0.640947089672361,
+      "anomaly_rate": 0.41445557920972015,
+      "severity_counts": {
+        "Critique": 6516,
+        "Élevée": 1622,
+        "Moyenne": 1933,
+        "Faible": 2273,
+        "Info": 6915
+      },
+      "category_counts": {
+        "Exploits": 4162,
+        "Fuzzers": 2950,
+        "Anomalie non typée": 2273,
+        "Reconnaissance": 1077,
+        "Backdoor": 747,
+        "Analysis": 385,
+        "Generic": 278,
+        "Shellcode": 270,
+        "DoS": 180,
+        "Worms": 22
+      },
+      "thresholds": {
+        "binary_attack": 0.45841869513220385,
+        "anomaly_score": -0.0785818682601351,
+        "fpr_budget": 0.1
+      }
+    },
+    "binary": {
+      "labels": [
+        "Normal",
+        "Attack"
+      ],
+      "matrix": [
+        [
+          8760,
+          967
+        ],
+        [
+          428,
+          9104
+        ]
+      ]
+    },
+    "combined": {
+      "tp": 9218,
+      "fp": 3126,
+      "tn": 6601,
+      "fn": 314,
+      "precision": 0.7467595593000648,
+      "recall_attack": 0.9670583298363408,
+      "fpr_attack": 0.3213734964531716
+    }
+  },
+  "test": {
+    "summary": {
+      "n_flows": 47985,
+      "n_alerts": 29993,
+      "n_attacks": 23918,
+      "n_anomalies": 17155,
+      "n_anomaly_only": 6075,
+      "attack_rate": 0.498447431489007,
+      "alert_rate": 0.6250494946337397,
+      "anomaly_rate": 0.3575075544440971,
+      "severity_counts": {
+        "Critique": 11584,
+        "Élevée": 4097,
+        "Moyenne": 8237,
+        "Faible": 6075,
+        "Info": 17992
+      },
+      "category_counts": {
+        "Exploits": 9119,
+        "Fuzzers": 8937,
+        "Anomalie non typée": 6075,
+        "Reconnaissance": 1826,
+        "Analysis": 1176,
+        "Generic": 851,
+        "Backdoor": 735,
+        "Shellcode": 674,
+        "DoS": 564,
+        "Worms": 36
+      },
+      "thresholds": {
+        "binary_attack": 0.45841869513220385,
+        "anomaly_score": -0.0785818682601351,
+        "fpr_budget": 0.1
+      }
+    },
+    "binary": {
+      "labels": [
+        "Normal",
+        "Attack"
+      ],
+      "matrix": [
+        [
+          23226,
+          7869
+        ],
+        [
+          841,
+          16049
+        ]
+      ]
+    },
+    "combined": {
+      "tp": 16229,
+      "fp": 13764,
+      "tn": 17331,
+      "fn": 661,
+      "precision": 0.5410929216817257,
+      "recall_attack": 0.9608644168146833,
+      "fpr_attack": 0.4426435118186204
+    }
+  }
+}

@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import os
 import sys
-import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -13,11 +11,6 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-
-os.environ.setdefault(
-    "SENTINEL_AUDIT_LOG",
-    str(Path(tempfile.gettempdir()) / "sentinel_xdr_pytest_audit.jsonl"),
-)
 
 from src.inference import SentinelXDR
 
@@ -42,3 +35,11 @@ def sample_result(engine: SentinelXDR, sample_frame: pd.DataFrame) -> dict:
         explain=True,
         max_explanations=3,
     )
+
+
+@pytest.fixture(autouse=True)
+def audit_db(tmp_path, monkeypatch):
+    path = tmp_path / "audit.sqlite3"
+    monkeypatch.setenv("SENTINEL_AUDIT_DB", str(path))
+    monkeypatch.setenv("SENTINEL_AUDIT_LOG", str(tmp_path / "events.jsonl"))
+    return path
