@@ -6,3 +6,10 @@ logs/
 var/
 *.sqlite3*
 /SOUTENANCE.md
+
+# Fichiers de préparation et livrables locaux
+/output/
+/data/UNSW-NB15_extrait_test_jury_422.parquet
+/Projets_IA_Cybersecurite_2026_2027.pdf
+/Sentinel-XDR_AI_Guide_complet.pdf
+/guide_soutenance.html

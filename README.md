@@ -15,11 +15,10 @@ XGBoost avec SHAP et trace les décisions dans un journal d’audit.
 
 | Ressource | Contenu |
 | --- | --- |
-| [Rapport final](output/pdf/Sentinel-XDR-Rapport.pdf) | Données, méthode, résultats et limites |
-| [Présentation](output/Kit-jury-Sentinel-XDR/01-A-remettre/Sentinel-XDR-Soutenance-avec-video.pptx) | PowerPoint avec la vidéo intégrée |
-| [Vidéo de démonstration](output/Kit-jury-Sentinel-XDR/02-Demonstration/Sentinel-XDR-Demonstration-7min.mp4) | Analyse commentée de 7 minutes |
-| [Kit de soutenance](output/Kit-jury-Sentinel-XDR/00-A-LIRE.md) | Livrables, déroulé de la démonstration et extrait de test de 422 flux |
 | [Installation](#5-installation) | Préparer l’environnement, lancer les tests et démarrer la console |
+| [Console Streamlit](#8-lancer-la-console-soc) | Analyser un fichier et examiner les alertes et leur journal |
+| [API FastAPI](#7-lancer-lapi) | Envoyer des flux et récupérer les prédictions |
+| [Résultats et limites](#9-résultats-clés-test-seuils-figés) | Comparaison des modèles sur le jeu de test indépendant |
 
 Sur les **47 985 flux du jeu de test**, XGBoost calibré détecte **95,02 % des
 attaques**, avec une précision de **67,10 %** et un taux de faux positifs de
