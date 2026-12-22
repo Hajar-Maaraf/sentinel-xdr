@@ -6,7 +6,7 @@ la chaîne : audit des données, prétraitement, modèles supervisés et non
 supervisé, calibration, explicabilité SHAP, tests, benchmark et déploiement
 local.
 
-[Rapport du binôme](output/pdf/Sentinel-XDR-Rapport.pdf) · [Démonstration de 7 minutes et questions](SOUTENANCE.md) · [Installation](#5-installation)
+[Rapport du binôme](output/pdf/Sentinel-XDR-Rapport.pdf) · [Démonstration de 7 minutes](output/Kit-jury-Sentinel-XDR/00-A-LIRE.md) · [Installation](#5-installation)
 
 ## 1. Objectif
 

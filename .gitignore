@@ -5,3 +5,4 @@ __pycache__/
 logs/
 var/
 *.sqlite3*
+/SOUTENANCE.md
