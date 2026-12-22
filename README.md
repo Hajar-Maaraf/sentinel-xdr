@@ -1,12 +1,30 @@
 # Sentinel-XDR AI
 
-Détection et typage d'attaques réseau sur le dataset **UNSW-NB15**, avec une
-console SOC (Streamlit) et une API d'inférence (FastAPI). Le projet couvre toute
-la chaîne : audit des données, prétraitement, modèles supervisés et non
-supervisé, calibration, explicabilité SHAP, tests, benchmark et déploiement
-local.
+**Détection et classification d’attaques réseau sur UNSW-NB15**
 
-[Rapport du binôme](output/pdf/Sentinel-XDR-Rapport.pdf) · [Démonstration de 7 minutes](output/Kit-jury-Sentinel-XDR/00-A-LIRE.md) · [Installation](#5-installation)
+Projet SC402 · EMSI · 2026–2027
+
+Abdellah Erraoui et Hajar MAARAF · Binôme 4
+
+Sentinel-XDR AI aide l’analyste à examiner les flux réseau suspects. La
+console Streamlit et l’API FastAPI partagent le même moteur de prédiction.
+Le moteur associe XGBoost calibré à Isolation Forest, explique les scores
+XGBoost avec SHAP et trace les décisions dans un journal d’audit.
+
+## Accès rapide
+
+| Ressource | Contenu |
+| --- | --- |
+| [Rapport final](output/pdf/Sentinel-XDR-Rapport.pdf) | Données, méthode, résultats et limites |
+| [Présentation](output/Kit-jury-Sentinel-XDR/01-A-remettre/Sentinel-XDR-Soutenance-avec-video.pptx) | PowerPoint avec la vidéo intégrée |
+| [Vidéo de démonstration](output/Kit-jury-Sentinel-XDR/02-Demonstration/Sentinel-XDR-Demonstration-7min.mp4) | Analyse commentée de 7 minutes |
+| [Kit de soutenance](output/Kit-jury-Sentinel-XDR/00-A-LIRE.md) | Livrables, déroulé de la démonstration et extrait de test de 422 flux |
+| [Installation](#5-installation) | Préparer l’environnement, lancer les tests et démarrer la console |
+
+Sur les **47 985 flux du jeu de test**, XGBoost calibré détecte **95,02 % des
+attaques**, avec une précision de **67,10 %** et un taux de faux positifs de
+**25,31 %**. La [section Résultats](#9-résultats-clés-test-seuils-figés)
+compare ces mesures à celles de la règle combinant XGBoost et Isolation Forest.
 
 ## 1. Objectif
 
